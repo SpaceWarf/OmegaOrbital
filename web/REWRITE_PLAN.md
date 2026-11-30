@@ -138,12 +138,12 @@ web/
 
 ## 5. Migration Strategy — Phases
 
-### Phase 1: Foundation (Week 1)
-- [ ] Scaffolding: Vite + TypeScript + Phaser 3 project
-- [ ] Asset pipeline: symlink `assets/` from parent project
-- [ ] Boot scene + basic scene manager
-- [ ] Scene navigation (menu → game → game over)
-- [ ] **Deliverable:** A blank window that cycles through scenes
+### Phase 1: Foundation (Week 1) ✅ DONE
+- [x] Scaffolding: Vite + TypeScript + Phaser 3 project
+- [x] Asset pipeline: symlink `assets/` from parent project
+- [x] Boot scene + basic scene manager
+- [x] Scene navigation (menu → game → game over)
+- [x] **Deliverable:** A blank window that cycles through scenes
 
 ### Phase 2: Gameplay Core (Week 2–3)
 - [ ] `Ship` entity with physics (thrust, drift, bounds)
