@@ -1,0 +1,8 @@
+{
+    "recommendations": [
+        "redhat.java",
+        "vscjava.vscode-java-pack",
+        "gradle.java-dependencies-viewer",
+        "ms-vscode.vscode-typescript-next"
+    ]
+}

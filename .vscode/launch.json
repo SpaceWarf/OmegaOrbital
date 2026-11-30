@@ -1,0 +1,23 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Run Game",
+            "request": "launch",
+            "mainClass": "main.Main",
+            "projectName": "OmegaOrbitale",
+            "vmArgs": "-Djava.library.path=${workspaceFolder}/lib/natives"
+        },
+        {
+            "type": "java",
+            "name": "Debug Game",
+            "request": "launch",
+            "mainClass": "main.Main",
+            "projectName": "OmegaOrbitale",
+            "vmArgs": "-Djava.library.path=${workspaceFolder}/lib/natives",
+            "console": "internalConsole",
+            "stopOnEntry": false
+        }
+    ]
+}

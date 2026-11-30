@@ -23,8 +23,8 @@ sourceSets {
 }
 
 dependencies {
-    // Slick2D + LWJGL runtime jars
-    runtimeOnly files(
+    // Slick2D + LWJGL (needed at both compile and runtime)
+    implementation files(
         'lib/slick.jar',
         'lib/lwjgl.jar',
         'lib/jinput.jar',

@@ -3,7 +3,6 @@
 build/
 
 # IDE
-.vscode/
 .idea/
 *.iml
 *.ipr

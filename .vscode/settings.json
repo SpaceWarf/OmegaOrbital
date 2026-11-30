@@ -1,0 +1,16 @@
+{
+    "java.compile.nullAnalysis.mode": "disabled",
+    "java.project.importOnFirstTimeStartup": "automatic",
+    "java.project.resourceFilter.matchFolders": ["lib", ".svn", "nbproject"],
+    "java.project.exclude": ["**/.svn/**", "**/nbproject/**"],
+    "java.configuration.updateBuildConfiguration": "automatic",
+    "java.jdt.ls.java.home": "",
+    "java.compile.skippedReason": "",
+    "files.encoding": "utf8",
+    "files.autoSave": "afterDelay",
+    "files.autoSaveDelay": 1000,
+    "editor.formatOnSave": true,
+    "[java]": {
+        "editor.defaultFormatter": "redhat.java"
+    }
+}

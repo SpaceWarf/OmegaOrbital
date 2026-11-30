@@ -1,0 +1,71 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Gradle: Build",
+            "type": "shell",
+            "command": "./gradlew.bat",
+            "args": ["build", "--no-daemon"],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
+            },
+            "problemMatcher": ["$javac-error"],
+            "options": {
+                "env": {
+                    "JAVA_HOME": "C:\\Program Files\\Eclipse Adoptium\\jdk-8.0.514.1-hotspot"
+                }
+            }
+        },
+        {
+            "label": "Gradle: Clean",
+            "type": "shell",
+            "command": "./gradlew.bat",
+            "args": ["clean", "--no-daemon"],
+            "group": "build",
+            "options": {
+                "env": {
+                    "JAVA_HOME": "C:\\Program Files\\Eclipse Adoptium\\jdk-8.0.514.1-hotspot"
+                }
+            }
+        },
+        {
+            "label": "Gradle: Run Game",
+            "type": "shell",
+            "command": "./gradlew.bat",
+            "args": ["run", "--no-daemon"],
+            "group": {
+                "kind": "run",
+                "isDefault": true
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
+            },
+            "options": {
+                "env": {
+                    "JAVA_HOME": "C:\\Program Files\\Eclipse Adoptium\\jdk-8.0.514.1-hotspot"
+                }
+            }
+        },
+        {
+            "label": "Gradle: Run (verbose)",
+            "type": "shell",
+            "command": "./gradlew.bat",
+            "args": ["run", "--info", "--no-daemon"],
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
+            },
+            "options": {
+                "env": {
+                    "JAVA_HOME": "C:\\Program Files\\Eclipse Adoptium\\jdk-8.0.514.1-hotspot"
+                }
+            }
+        }
+    ]
+}
