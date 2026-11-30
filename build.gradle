@@ -1,0 +1,48 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'org.omegaorbital'
+version = '1.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src']
+        }
+        resources {
+            srcDirs = ['assets']
+        }
+    }
+}
+
+dependencies {
+    // Slick2D + LWJGL runtime jars
+    runtimeOnly files(
+        'lib/slick.jar',
+        'lib/lwjgl.jar',
+        'lib/jinput.jar',
+        'lib/jorbis-0.0.17-1.jar',
+        'lib/jogg-0.0.7.jar/jogg-0.0.7.jar'
+    )
+}
+
+application {
+    mainClass = 'main.Main'
+}
+
+run {
+    // Pass LWJGL native library path (64-bit DLLs for Windows)
+    // Java 8 is recommended — Java 17+ may have GL deprecation issues with LWJGL 2.x
+    systemProperty 'java.library.path', "${projectDir}/lib/natives"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

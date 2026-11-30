@@ -1,0 +1,65 @@
+# Gradle
+.gradle/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Compiled classes
+*.class
+
+# JARs (build output)
+dist/
+
+# Runtime config (leaderboard, part data) — not committed
+config/
+
+# Slick2D library junk — only use the JARs, not source/docs/tests
+lib/slick2d/src/
+lib/slick2d/tools/
+lib/slick2d/javadoc/
+lib/slick2d/testdata/
+lib/slick2d/doc/
+lib/slick2d/src.zip
+lib/slick2d/*.jnlp
+lib/slick2d/scripts/
+
+# General docs
+lib/doc/
+
+# Duplicate LWJGL libs (keep lib/lwjgl.jar + lib/natives/ only)
+lib/lwjgl/
+lib/jar/
+lib/native/
+lib/slick2d/lwjgl.dll
+lib/slick2d/lwjgl64.dll
+lib/slick2d/OpenAL32.dll
+lib/slick2d/OpenAL64.dll
+lib/slick2d/openal.dylib
+lib/slick2d/libjinput-osx.dylib
+lib/slick2d/libjinput-linux.so
+lib/slick2d/libjinput-linux64.so
+lib/slick2d/liblwjgl.dylib
+lib/slick2d/liblwjgl.so
+lib/slick2d/liblwjgl64.so
+lib/slick2d/libopenal.so
+lib/slick2d/libopenal64.so
+lib/slick2d/jinput-dx8.dll
+lib/slick2d/jinput-dx8_64.dll
+lib/slick2d/jinput-raw.dll
+lib/slick2d/jinput-raw_64.dll
+lib/slick2d/readme.txt
+
+# Javadoc
+**/javadoc/
+
+# Archives
+*.zip
