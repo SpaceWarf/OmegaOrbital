@@ -8,6 +8,18 @@ Every step uses `console.log` for actions that will be implemented later — nav
 
 ---
 
+## Window Dimensions
+
+**750×800** (from `Main.java` line 23: `appgc.setDisplayMode(750, 800, false)`)
+
+**Layout structure:**
+- **Left area (playable):** x=0 to x=550 (width 550)
+- **Right area (HUD panel):** x=550 to x=750 (width 200)
+- **Top:** y=0
+- **Bottom:** y=800
+
+---
+
 ## Game Flow (Player Journey — matching original state machine)
 
 Original states from `Game1.java`:
@@ -23,12 +35,10 @@ State 0: Menu (main menu)
  │
  └─► Quitter → exit
 
-State 8: Options (pause menu) ← accessible from Hangar, Décollage, Gameplay, Instructions (ESC)
-
 State 5: CutsceneMid ← triggered after killing Terre boss, advances to Mars level
-State 8: CutsceneEnd ← final cutscene with scores (replaces standalone Game Over screen)
-
+State 6: CutsceneEnd ← final cutscene with scores (after Lune boss)
 State 7: FinPartie ← death screen (player dies during gameplay)
+State 8: Options (pause menu) ← accessible from Hangar, Décollage, Gameplay, Instructions (ESC)
 ```
 
 Full adventure flow:
@@ -44,26 +54,27 @@ Menu → CutsceneStart → Hangar → Décollage → Gameplay → (boss fight) �
 
 ### Step 0a — Project Foundation
 
-- [ ] Scaffolding: Vite + TypeScript + Phaser 3 project
-- [ ] Asset pipeline: symlink `assets/` from parent project
-- [ ] Asset loading: create an `AssetRegistry` that maps original image paths to Phaser texture keys (e.g. `MenuPrincipal/MenuPrincipalBackground.png` → `menuBg`)
-- [ ] Boot scene + basic scene manager that can switch between named scenes
-- [ ] Global config: resolution 800×600 (matches original), scene registry
-- [ ] Data sharing: `GameStore` singleton (ship config, game mode) + `localStorage` leaderboard stub
+- [x] Scaffolding: Vite + TypeScript + Phaser 3 project
+- [x] Asset pipeline: symlink `assets/` from parent project
+- [x] Asset loading: create an `AssetRegistry` that maps original image paths to Phaser texture keys
+- [x] Boot scene + basic scene manager that can switch between named scenes
+- [x] Global config: resolution **750×800** (matches original), scene registry
+- [x] Data sharing: `GameStore` singleton (ship config, game mode) + `localStorage` leaderboard stub
 
 ### Step 0b — Main Menu (State 0)
 
-**What to build (using real assets):**
+**Window: 750×800**
+**Layout:** `porteGauche(0,0, 100×800)` + `bg(100,0, 550×800)` + `porteDroite(650,0, 100×800)` = 750px wide
 
-| Element | Asset | Position | Behavior |
-|---|---|---|---|
-| Background | `MenuPrincipal/MenuPrincipalBackground.png` | (100, 0), stretched | Static — starfield over Earth horizon |
-| Left door | `MenuPrincipal/porteGauche.png` | (0, 0) | Static |
-| Right door | `MenuPrincipal/porteDroite.png` | (650, 0) | Static |
-| **Aventure Spatiale button** | `MenuPrincipal/btnMenuAventureSpatiale.png` | (180, 300), 391×71 | Click: `console.log("Start Adventure → CutsceneStart")` → go to CutsceneStartScene |
-| **Arcade button** | `MenuPrincipal/btnMenuArcade.png` | (180, 420), 391×71 | Click: `console.log("Start Arcade → Gameplay")` → go to GameplayScene (Direct) |
-| **Instructions button** | `MenuPrincipal/btnMenuInstructions.png` | (180, 540), 391×71 | Click: `console.log("→ Instructions")` → go to InstructionsScene |
-| **Quit button** | `MenuPrincipal/btnMenuQuitter.png` | (180, 660), 391×71 | Click: `console.log("Quit")` — show "Quitter" message |
+| Element | Asset | Position | Size | Source |
+|---|---|---|---|---|
+| Background | `MenuPrincipal/MenuPrincipalBackground.png` | (100, 0) | 550×800 | Menu.java line 99 |
+| Left door | `MenuPrincipal/porteGauche.png` | (0, 0) | 100×800 | Menu.java line 100 |
+| Right door | `MenuPrincipal/porteDroite.png` | (650, 0) | 100×800 | Menu.java line 101 |
+| **Aventure Spatiale button** | `MenuPrincipal/btnMenuAventureSpatiale.png` | (180, 300) | 391×72 | Menu.java line 76 |
+| **Arcade button** | `MenuPrincipal/btnMenuArcade.png` | (180, 420) | 391×72 | Menu.java line 79 |
+| **Instructions button** | `MenuPrincipal/btnMenuInstructions.png` | (180, 540) | 391×72 | Menu.java line 82 |
+| **Quit button** | `MenuPrincipal/btnMenuQuitter.png` | (180, 660) | 391×72 | Menu.java line 85 |
 
 ### Implementation notes:
 - Button hover: Phaser `setInteractive()` + `on('pointerover')` / `('pointerout')` swap texture
@@ -73,23 +84,22 @@ Menu → CutsceneStart → Hangar → Décollage → Gameplay → (boss fight) �
 
 **Deliverable:** A working Vite/Phaser project that boots into the main menu — looks exactly like the original screenshot. Player can see the menu, hover buttons, click them (logs the action), and switch scenes.
 
-## Phase 1.5: CutsceneStart (State 1) — "The Briefing"
+---
+
+## Phase 1: CutsceneStart (State 1) — "The Briefing"
 
 **Goal:** The intro cutscene that plays after choosing "Aventure Spatiale". Shows the story text with a "Next" button.
 
-### What to build (using real assets):
-
-| Element | Asset | Position | Behavior |
-|---|---|---|---|
-| Cutscene image | `Cutscenes/cutsceneStart.png` | (0, 0), full-screen | Shows: cartoon commander portrait, logo, story text ("Bienvenue commandant! Votre mission aujourd'hui est simple: sauver le monde...") |
-| **Next button** | `Instructions/flecheNext.png` | (655, 715), 56×42 | Click: `console.log("→ Hangar")` → go to HangarScene |
+| Element | Asset | Position | Size | Source |
+|---|---|---|---|---|
+| Cutscene image | `Cutscenes/cutsceneStart.png` | (0, 0) | Full-screen | CutsceneStart.java line 52 |
+| **Next button** | `Instructions/flecheNext.png` | (655, 715) | 56×42 | CutsceneStart.java line 40 |
 
 ### Implementation notes:
-- Original hitbox: `Rectangle(655, 715, 56, 42)` (CutsceneStart.java line 40)
 - ENTER key also advances (line 77)
 - After pressing Next → `game.enterState(2)` → HangarScene
 
-**Deliverable:** Intro cutscene with the story text and Next button. Visually identical to the screenshot.
+**Deliverable:** Intro cutscene with the story text and Next button.
 
 ---
 
@@ -97,24 +107,22 @@ Menu → CutsceneStart → Hangar → Décollage → Gameplay → (boss fight) �
 
 **Goal:** 3-page instruction manual with navigation. Exact visual match.
 
-### What to build (using real assets):
-
-| Element | Asset | Position | Behavior |
-|---|---|---|---|
-| **Page 1** | `Instructions/instructions1.png` | (0, 0) | Full-screen. Shows: "Bonjour commandant...", game goal, ship building explanation, part types, controls |
-| **Page 2** | `Instructions/instructions2.png` | (0, 0) | Full-screen. Shows: part types detail (nez, ailerons, réservoirs, moteurs, autres) |
-| **Page 3** | `Instructions/instructions3.png` | (0, 0) | Full-screen. Shows: launch sequence, HUD explanation, controls |
-| **Next button** | `Instructions/flecheNext.png` | (690, 750), 56×42 | Page 1→2, Page 2→3. Click: change page |
-| **Previous button** | `Instructions/flechePrevious.png` | (630, 750), 56×42 | Page 2→1, Page 3→2. Click: change page |
-| **Exit button** | `Instructions/boutonSortir.png` | (645, 700), 90×44 | Click: `console.log("← Back to caller")` → return to MenuScene or OptionsScene |
+| Element | Asset | Position | Size | Source |
+|---|---|---|---|---|
+| **Page 1** | `Instructions/instructions1.png` | (0, 0) | Full-screen | Instructions.java line 74 |
+| **Page 2** | `Instructions/instructions2.png` | (0, 0) | Full-screen | Instructions.java line 79 |
+| **Page 3** | `Instructions/instructions3.png` | (0, 0) | Full-screen | Instructions.java line 84 |
+| **Next button** | `Instructions/flecheNext.png` | (690, 750) | 56×42 | Instructions.java line 51 |
+| **Previous button** | `Instructions/flechePrevious.png` | (630, 750) | 56×42 | Instructions.java line 54 |
+| **Exit button** | `Instructions/boutonSortir.png` | (645, 700) | 90×44 | Instructions.java line 57 |
 
 ### Implementation notes:
-- `page` variable: 1, 2, or 3 (matches original `Instructions.java` line 23)
-- Page 1 shows only "Next". Page 2 shows both. Page 3 shows only "Previous". (Matches lines 128–132)
-- ESC key → return to last state (log the action)
-- `btnSortir` is rendered on ALL pages (line 90 in Instructions.java)
+- `page` variable: 1, 2, or 3 (Instructions.java line 23)
+- Page 1 shows only "Next". Page 2 shows both. Page 3 shows only "Previous". (lines 128–132)
+- ESC key → return to last state
+- `btnSortir` is rendered on ALL pages (line 90)
 
-**Deliverable:** 3-page instruction manual with forward/back/exit navigation. Visually identical to original.
+**Deliverable:** 3-page instruction manual with forward/back/exit navigation.
 
 ---
 
@@ -122,32 +130,33 @@ Menu → CutsceneStart → Hangar → Décollage → Gameplay → (boss fight) �
 
 **Goal:** The hangar screen with background, message box, and the basic grid. No part placement yet — just the empty hangar that looks correct.
 
-### What to build (using real assets):
-
-| Element | Asset | Position | Behavior |
-|---|---|---|---|
-| Background | `Hangar/hangar_bg.png` | (0, 0), full-screen | Static hangar interior |
-| Message box | `Hangar/message.png` | (40, 30) | Static — shows "Magnificent hangar! You must make sublime vessel. Go! Press ENTER to launch." |
-| Centre de masse marker | `Hangar/centreRed.png` | Calculated (currently center) | Red "M" circle — placeholder position |
-| Centre de poussée marker | `Hangar/centreGreen.png` | Calculated (currently center) | Green "P" circle — placeholder position |
-| HUD contour | `HUD/contour.png` | (550, 0) | Right-side HUD panel outline |
-| **Nez tab** | `Boutons/ToggleNez.png` | (585, 70), 134×34 | Click: shows nez parts panel |
-| **Ailerons tab** | `Boutons/ToggleAilerons.png` | (585, 115), 134×34 | Click: shows ailerons parts panel |
-| **Réservoirs tab** | `Boutons/ToggleTank.png` | (585, 160), 134×34 | Click: shows fuel tank parts panel |
-| **Moteurs tab** | `Boutons/ToggleMoteurs.png` | (585, 200), 134×34 | Click: shows engines parts panel |
-| **Autre tab** | `Boutons/ToggleAutre.png` | (585, 240), 134×34 | Click: shows other parts panel |
-| **Trash** | `Boutons/trashCanBONNE.png` | (580, 720), 50×62 | Click: `console.log("Clear rocket")` |
-| **Options (gear)** | `Boutons/OptionsHg.png` | (650, 720), 60×65 | Click: → OptionsScene |
-| **Launch button** | `Hangar/boutonDecollage.png` | (460, 750), 80×42 | Click: `console.log("→ Décollage")` → go to LaunchScene |
-| **Arrow buttons** | `Boutons/flecheHaut.png`, `flecheBas.png`, `flecheGauche.png`, `flecheDroite.png` | (50,130), (50,210), (5,175), (80,175) | Click: move entire ship on grid |
+| Element | Asset | Position | Size | Source |
+|---|---|---|---|---|
+| Background | `Hangar/hangar_bg.png` | (0, 0) | Full-screen | Hangar.java line 122 |
+| Message box | `Hangar/message.png` | (40, 30) | — | Hangar.java line 123 |
+| Centre de masse marker | `Hangar/centreRed.png` | Calculated (center) | — | Hangar.java line 130 |
+| Centre de poussée marker | `Hangar/centreGreen.png` | Calculated (center) | — | Hangar.java line 132 |
+| HUD contour | `HUD/contour.png` | (550, 0) | — | Hangar.java line 136 |
+| **Nez tab** | `Boutons/ToggleNez.png` | (585, 70) | 134×34 | Hangar.java line 533 |
+| **Ailerons tab** | `Boutons/ToggleAilerons.png` | (585, 115) | 134×34 | Hangar.java line 534 |
+| **Réservoirs tab** | `Boutons/ToggleTank.png` | (585, 160) | 134×34 | Hangar.java line 536 |
+| **Moteurs tab** | `Boutons/ToggleMoteurs.png` | (585, 200) | 134×34 | Hangar.java line 535 |
+| **Autre tab** | `Boutons/ToggleAutre.png` | (585, 240) | 134×34 | Hangar.java line 538 |
+| **Trash** | `Boutons/trashCanBONNE.png` | (580, 720) | 50×62 | Hangar.java line 528 |
+| **Options (gear)** | `Boutons/OptionsHg.png` | (650, 720) | 60×65 | Hangar.java line 537 |
+| **Launch button** | `Hangar/boutonDecollage.png` | (460, 750) | 80×42 | Hangar.java line 539 |
+| **Arrow Up** | `Boutons/flecheHaut.png` | (50, 130) | 42×56 | Hangar.java line 530 |
+| **Arrow Down** | `Boutons/flecheBas.png` | (50, 210) | 42×56 | Hangar.java line 529 |
+| **Arrow Left** | `Boutons/flecheGauche.png` | (5, 175) | 56×42 | Hangar.java line 531 |
+| **Arrow Right** | `Boutons/flecheDroite.png` | (80, 175) | 56×42 | Hangar.java line 532 |
 
 ### Implementation notes:
-- The original loads part data from `config/Moteur.txt`, `config/Ailerons.txt`, etc. For this phase, we log the intent to load parts.
-- The cockpit is pre-placed at (260, 360) with a hitbox of 75×75 — render the cockpit sprite at this position as a starting point.
-- `ENTREE/ENTER` key → log and navigate to launch.
-- `ESC` key → navigate to OptionsScene.
-- `0` key → reset (clear placed pieces, keep cockpit only).
-- Arrow keys + WASD → move placed ship pieces (log the movement).
+- The original loads part data from `config/Moteur.txt`, `config/Ailerons.txt`, etc.
+- **Cockpit pre-placed:** (260, 360), hitbox 75×75 (Hangar.java line 637)
+- `ENTREE/ENTER` key → log and navigate to launch (line 222)
+- `ESC` key → navigate to OptionsScene (line 228)
+- `0` key → reset, keep cockpit only (line 233)
+- Arrow keys + WASD → move placed ship pieces (lines 251–261)
 
 **Deliverable:** Empty hangar that looks correct. Cockpit is visible. All UI buttons are in place. Keyboard/mouse events are captured and logged.
 
@@ -157,20 +166,18 @@ Menu → CutsceneStart → Hangar → Décollage → Gameplay → (boss fight) �
 
 **Goal:** Full part placement system. Click a part tab → see parts on the right → drag a part onto the grid → it snaps to the grid.
 
-### What to build (using real assets):
-
-#### Part sprites (right-side panel, one per type):
+### Part sprites (right-side panel, one per type):
 
 **Nez (nose cones)** — 12 directional variants across 3 colors:
-| Variant | Up (U) | Down (D) | Left/Gauche (G) | Right/Droite (D) |
+| Variant | Up (U) | Down (D) | Left (G) | Right (B) |
 |---|---|---|---|---|
 | **Bleu** | `Pieces/Nez/nezBleuU.png` | `nezBleuD.png` | `nezBleuG.png` | `nezBleuB.png` |
 | **Rouge** | `Pieces/Nez/nezRougeU.png` | `nezRougeD.png` | `nezRougeG.png` | `nezRougeB.png` |
 | **Vert** | `Pieces/Nez/nezVertU.png` | `nezVertD.png` | `nezVertG.png` | `nezVertB.png` |
 
-- Default blue nose used by basic ship: `nezBleuU.png` (ImageFiles.java line 149)
+- Default blue nose: `nezBleuU.png` (loaded as `pieceNezBleu`, ImageFiles.java line 149)
 - Default shooting nose: `nezVertU.png` as `pieceNezShoot` (line 154)
-- Position on right panel: (600, 325), (600, 403), (600, 481) — one per color (show 4 directions when clicked)
+- **Panel position:** x=600, y starting at 325, 78px apart (Hangar.java line 291)
 
 **Ailerons (fins)** — 6 variants:
 | Name | File |
@@ -181,53 +188,40 @@ Menu → CutsceneStart → Hangar → Décollage → Gameplay → (boss fight) �
 | Wow (center pair) | `Pieces/ailesWow.png` |
 | Wow Droite (right) | `Pieces/ailesWowD.png` |
 | Wow Gauche (left) | `Pieces/ailesWowG.png` |
-| Position on right panel: | Stacked at x=600, y starting 325, 78px apart |
 
 **Réservoirs (fuel tanks)** — 2 variants:
 | Name | File |
 |---|---|
-| Bleu (default fuel tank) | `Pieces/corpsBleu.png` (loaded as `pieceFuelTankBleu` in ImageFiles.java line 148) |
+| Bleu (default) | `Pieces/corpsBleu.png` (loaded as `pieceFuelTankBleu`, ImageFiles.java line 148) |
 | Vert | `Pieces/corpsVert.png` |
-| Position on right panel: | Stacked at x=600 |
 
 **Moteurs (engines)** — 3 variants:
 | Name | File |
 |---|---|
-| Pink (default engine) | `Pieces/moteurPink.png` (loaded as `pieceMoteurRose` in ImageFiles.java line 152) |
+| Pink (default) | `Pieces/moteurPink.png` (loaded as `pieceMoteurRose`, line 152) |
 | Noel | `Pieces/moteurNoel.png` |
 | Noel Old | `Pieces/moteurNoelOLD.png` |
-| Position on right panel: | Stacked at x=600 |
 
 **Autre (structures)** — 3 variants:
 | Name | File |
 |---|---|
 | Structure 1 | `Pieces/structure1.png` |
 | Structure 2 | `Pieces/structure2.png` |
-| Empty hole (fills gaps) | `Pieces/trouVide.png` (loaded as `pieceVide` in ImageFiles.java line 153) |
-| Position on right panel: | Stacked at x=600 |
+| Empty hole | `Pieces/trouVide.png` (loaded as `pieceVide`, line 153) |
 
-**Cockpit** — 1 variant:
-| Name | File |
-|---|---|
-| Cockpit (always placed on grid) | `Pieces/cockpit.png` (loaded as `pieceCockpit` in ImageFiles.java line 147) |
+**Cockpit** — 1 variant: `Pieces/cockpit.png` (loaded as `pieceCockpit`, line 147)
 
-### Behavior:
-- Click a tab → show that category's parts on the right panel at 75×75 each, spaced 78px apart
-- Click a part → create a draggable copy, follow mouse
-- Click ESCAPE or SPACE → release the piece (snap to grid)
-- Right-click (button 1) → show piece preview/vignette at mouse position (original line 398–412)
-- Drop on empty grid cell → check adjacency rules (piece type compatibility) → if valid, place it
-- Drop overlapping another piece → reject, snap back
-- Dragging an already-placed piece → remove it from grid, drag it, drop again
-- `isConnected()` check: all placed pieces must form a connected graph (BFS/DFS from cockpit)
-- After placing, recalculate centre de masse (red "M") and centre de poussée (green "P")
+### Behavior (from Hangar.java):
+- Click tab → show that category's parts on right panel (75×75 each, 78px apart at x=600)
+- Click part → create draggable copy
+- Right-click (button 1) → show piece preview/vignette at mouse position (lines 397–412)
+- Drop on empty grid cell → check adjacency rules → if valid, place it
+- Drop overlapping another piece → reject
+- Dragging placed piece → remove, drag, drop again
+- `isConnected()` check: all pieces must form connected graph from cockpit (BFS, line 475)
+- After placing, recalculate centre de masse and centre de poussée
 
-### Grid system:
-- 75×75 pixel grid
-- Pieces snap to grid coordinates (multiples of 75)
-- Adjacency is checked by rectangle intersection (original uses `getRectCentre().intersects()`)
-
-**Deliverable:** Functional rocket builder with drag-and-drop part placement. Looks exactly like the original hangar screenshots.
+**Grid system:** 75×75 pixel grid, pieces snap to grid coordinates.
 
 ---
 
@@ -235,43 +229,48 @@ Menu → CutsceneStart → Hangar → Décollage → Gameplay → (boss fight) �
 
 **Goal:** The launch pad screen with the built rocket, stats panel, and the ability to launch (or crash).
 
-### What to build (using real assets):
+| Element | Asset | Position | Size | Source |
+|---|---|---|---|---|
+| Background | `Decollage/launch_bg.png` (Terre) or `launch_bg_Mars.png` | (0, 0) | Full-screen | Decollage.java line 83 |
+| HUD contour | `HUD/contour.png` | (550, 0) | — | Decollage.java line 81 |
+| Launch popup | `Decollage/MessageNoob.png` | (86, 100) | — | Decollage.java line 136 |
+| **Launch button** | `Decollage/boutonDecoller.png` | (578, 350) | 146×171 | Decollage.java line 62 |
+| **Options (gear)** | `Boutons/Options.png` | (510, 0) | 37×40 | Decollage.java line 59 |
+| Explosion | `Decollage/Explosion.gif` | Centered on ship | — | Decollage.java line 137 |
 
-| Element | Asset | Position | Behavior |
-|---|---|---|---|
-| Background | `Decollage/launch_bg.png` (Terre) or `launch_bg_Mars.png` | (0, 0) | Launch pad scene — grass field with launch tower |
-| Rocket | Composed from placed pieces | On launch pad | Renders the assembled rocket |
-| HUD contour | `HUD/contour.png` | (550, 0) | Right panel outline |
-| Launch popup (top-left) | `Decollage/MessageNoob.png` | Used as `imgPopUp` in Decollage.java line 56 | Shows "Appuyez sur Entrée pour décoller!" text overlay |
-| Launch button | `Decollage/boutonDecoller.png` | (578, 350), 146×171 | Big yellow "Décoller" button |
-| Options (gear) | `Boutons/Options.png` | (510, 0), 37×40 | → OptionsScene |
-| Explosion | `Decollage/Explosion.gif` | Centered on ship on crash | Animated explosion |
+### Ship position:
+- **Starting:** (250, 500) — Decollage.java line 67
+- **Success threshold:** y ≤ -200 → go to Gameplay (line 159)
+- **Crash line:** y ≥ 600 → crash (line 295)
 
-### Stats panel (right side, text overlay):
+### Stats panel text positions (Decollage.java):
 ```
-Poussée totale:      [total thrust value]
-Isp total:           [total Isp value]
-Fuel total:          [total fuel value]
-Débit massique max.: [max mass flow]
-Rapport poussée-masse: [thrust-to-mass ratio]
-Gravité:             [planet gravity]
-Poussée:             [current throttle %]
-Fuel restant:        [remaining fuel]
-Masse restante:      [remaining mass]
+x=560, y=125: "Poussée totale: "
+x=565, y=145: [thrust value]
+x=560, y=165: "Isp total: "
+x=565, y=185: [Isp value]
+x=560, y=205: "Fuel total: "
+x=565, y=225: [fuel value]
+x=560, y=245: "Débit massique max.: "
+x=565, y=265: [max mass flow]
+x=560, y=455: "Rapport poussée-masse: "
+x=565, y=475: [ratio]
+x=560, y=495: "Gravité: "
+x=565, y=515: [gravity]
+x=560, y=570: "Votre vaisseau est prêt à décoller." (green) / "risque de s'écraser." (yellow) / "va s'écraser." (red)
+x=560, y=590: (second line of status)
+x=565, y=645: "Poussée: "
+x=570, y=665: [throttle %]
+x=565, y=695: "Fuel restant: "
+x=570, y=715: [remaining fuel]
+x=565, y=735: "Masse restante: "
+x=570, y=755: [remaining mass]
 ```
 
-### Status message (color-coded):
-- **Green:** thrust/mass ratio ≥ gravity → "Votre vaisseau est prêt à décoller."
-- **Yellow:** ratio within 2 of gravity → "Votre vaisseau risque de s'écraser."
-- **Red:** ratio < gravity - 2 → "Votre vaisseau va s'écraser."
-
-### Behavior:
-- `ENTER` / `SPACE` / click "Décoller" → start launch sequence
-- W/UP → increase throttle (%). S/D/DOWN → decrease throttle (%)
-- During launch: ship rises, fuel burns, mass decreases
-- If ship reaches y ≤ -200 → success, go to gameplay (Phase 7)
-- If ship reaches y ≥ 600 → crash, show explosion popup → click to return to hangar
-- ESC → OptionsScene
+### Controls:
+- `ENTER` / `SPACE` / click "Décoller" → start launch (lines 242–244, 284–286)
+- W/UP → increase throttle (%), S/DOWN → decrease (lines 254–263)
+- `ESC` → OptionsScene (lines 233–239)
 
 **Deliverable:** Launch screen with stats, throttle control, working launch/crash logic.
 
@@ -281,21 +280,18 @@ Masse restante:      [remaining mass]
 
 **Goal:** The pause/options screen with all navigation options.
 
-### What to build (using real assets):
-
-| Element | Asset | Position | Behavior |
-|---|---|---|---|
-| Background | `Options/backgroundOptions.png` | (0, 0), full-screen | Diamond plate texture |
-| **Reprendre** | `Options/btnReprendre.png` | (250, 125), 250×100 | Click: return to previous scene |
-| **Retour Menu** | `Options/btnRetourMenu.png` | (250, 275), 250×100 | Click: → MenuScene |
-| **Retour Hangar** | `Options/btnRetourHangar.png` (or grayed version) | (250, 425), 250×100 | Enabled only for Terre mode. Click: → HangarScene |
-| **Instructions** | `Options/btnInstructions.png` | (250, 575), 250×100 | Click: → InstructionsScene |
+| Element | Asset | Position | Size | Source |
+|---|---|---|---|---|
+| Background | `Options/backgroundOptions.png` | (0, 0) | Full-screen | Options.java line 69 |
+| **Reprendre** | `Options/btnReprendre.png` | (250, 125) | 250×100 | Options.java line 43 |
+| **Retour Menu** | `Options/btnRetourMenu.png` | (250, 275) | 250×100 | Options.java line 46 |
+| **Retour Hangar** | `Options/btnRetourHangar.png` | (250, 425) | 250×100 | Options.java line 49 |
+| **Retour Hangar (grayed)** | `Options/btnRetourHangarGrayed.png` | (250, 425) | 250×100 | Options.java line 52 |
+| **Instructions** | `Options/btnInstructions.png` | (250, 575) | 250×100 | Options.java line 55 |
 
 ### Behavior:
-- `ESC` → return to last state
-- `isTerre` flag: if true (adventure mode), "Retour Hangar" is active. If false (arcade/Mars), show grayed button and disable.
-
-**Deliverable:** Fully functional pause menu. All buttons work and navigate correctly.
+- `ESC` → return to last state (Options.java line 110)
+- `isTerre` flag: if true, "Retour Hangar" is active (normal button); if false, show grayed button and disable
 
 ---
 
@@ -303,182 +299,163 @@ Masse restante:      [remaining mass]
 
 **Goal:** The main gameplay scene. Ship in space, HUD working, basic movement and shooting. No enemies yet.
 
-### What to build (using real assets):
+### Window layout (FenetreJeu.java):
+- **Playable area:** x=0 to x=550
+- **HUD panel:** x=550 to x=750
+- **Ship starting position:** (250, 880) — FenetreJeu.java line 40 (below the 800px screen, rises up)
 
-| Element | Asset | Position | Behavior |
-|---|---|---|---|
-| Space background | `Sprites/backgroundSeamless.jpg` | (0, 0), full-screen | **Seamless tileable background** that scrolls horizontally with ship movement (original `Background.java` lines 27–34: 4-way tiling) |
-| Ship | Composed from placed pieces (cockpit + ailerons + engine + nose + fuel) | Bottom center (250, 880) | Player-controlled |
-| HUD contour | `HUD/contour.png` | (550, 0) | Right panel |
-| Life bar | `HUD/barvie.png` | (568, 455) | Background of health bar |
-| Life meter | `HUD/vie.png` | (588, ...) | Fills from bottom, drains as health decreases |
-| Fuel bar | `HUD/gage.png` | (643, 496) | Background of fuel bar (loaded as `hudBarreFuel` in ImageFiles.java line 167) |
-| Fuel meter | `HUD/fuel.png` | (650, ...) | Fills from bottom, drains as fuel burns |
-| Shield icon | `HUD/shield.png` (empty) / `shieldUP.png` (active) | (612, 647) | Shows shield status |
+### Assets:
 
-### HUD stats (text overlay):
+| Element | Asset | Position | Size | Source |
+|---|---|---|---|---|
+| Space background | `Sprites/backgroundSeamless.jpg` | (0, 0) | 550×800 | Background.java line 9 |
+| Ship | Composed from pieces | (250, 880) | — | FenetreJeu.java line 40 |
+| HUD contour | `HUD/contour.png` | (550, 0) | — | FenetreJeu.java line 114 |
+| Life bar bg | `HUD/barvie.png` | (568, 455) | — | FenetreJeu.java line 125 |
+| Life bar fill | `HUD/vie.png` | (588, 492) | — | FenetreJeu.java line 122 |
+| Fuel bar bg | `HUD/gage.png` | (643, 496) | — | FenetreJeu.java line 130 |
+| Fuel bar fill | `HUD/fuel.png` | (650, 502) | — | FenetreJeu.java line 127 |
+| Shield (empty) | `HUD/shield.png` | (612, 647) | — | FenetreJeu.java line 119 |
+| Shield (active) | `HUD/shieldUP.png` | (612, 647) | — | FenetreJeu.java line 117 |
+| Options (gear) | `Boutons/Options.png` | (510, 0) | 37×40 | FenetreJeu.java line 83 |
+
+### HUD text positions (FenetreJeu.java lines 132–148):
 ```
-Altitude:          [altitude] km
-Astéroides détruits: [count]
-Monstres tués:     [count]
-Accélération:      [acceleration]
-Vitesse coté:      [lateral speed]
-Vitesse haut:      [vertical speed]
+"Altitude: "           → (555, 75),  value → (560, 95)
+"Astéroides detruits:" → (555, 115), value → (560, 135)
+"Monstres tués: "      → (555, 155), value → (560, 175)
+"Accélération: "       → (555, 195), value → (560, 215)
+"Vitesse coté: "       → (555, 235), value → (560, 255)
+"Vitesse haut: "       → (555, 275), value → (560, 295)
 ```
+
+### Ship physics (Vaisseau.java):
+- Width/Height bounds: WIDTH=550, HEIGHT=800 (Vaisseau.java line 20)
+- Boundaries: left x=0, right x=550-width, top y=0, bottom y=800-height (line 95–100)
+- Fire rate: 30 ticks (line 21)
+- Shield cooldown: 654 ticks (line 21)
+- Max life: 100 (line 22)
 
 ### Controls:
-- W/UP → throttle up (ship accelerates upward, fuel burns)
-- S/DOWN → throttle down (reduces thrust)
-- A/LEFT → move left
-- D/RIGHT → move right
-- SPACE or mouse click → fire lasers (if ship has nose cones with lasers)
-- ESC → OptionsScene
+- W/UP → throttle up (throttleUp, line 116)
+- S/DOWN → throttle down (throttleDown, line 128)
+- A/LEFT → move left (moveLeft, line 154)
+- D/RIGHT → move right (moveRight, line 141)
+- SPACE or left mouse → fire lasers (tireLasers, line 242)
+- ESC → OptionsScene (FenetreJeu.java lines 282–288)
 
-### Ship physics:
-- Vector2-based movement (match original Java physics)
-- `velocity += acceleration` (thrust), apply drift
-- Boundaries: left wall at x=0, right wall at x=550-shipWidth, bottom at y=600 (crash line)
-- Fuel consumption: proportional to throttle percentage
-
-### Laser system:
-- Red lasers from nose cones: `Sprites/redLaser.png` (loaded as `laserRouge` in ImageFiles.java line 158)
-- Green lasers from Mars enemies: `Sprites/greenLaser.png` (loaded as `laserVert` line 156)
-- Green lasers (sideways): `Sprites/greenLaserTurnt.png` (loaded as `laserVertCote` line 157)
-- Laser fire rate: controlled by nose cone specs
-- Lasers travel upward and are destroyed when off-screen
-
-**Deliverable:** Player can fly the ship in space with correct HUD. Ship crashes if it hits the bottom. Laser firing works.
+### Background scrolling (Background.java):
+- 4-way tiling: background tiles in all 4 directions based on ship horizontal speed
+- `bougeCote(speed)`: shifts the seamless background horizontally
 
 ---
 
 ## Phase 8: Gameplay — Part 2 (State 4) — "Enemies & Asteroids"
 
-**Goal:** Add asteroids, enemies, and collision detection.
+### Assets:
 
-### What to build (using real assets):
+| Element | Asset | Source |
+|---|---|---|
+| Asteroids (Terre) | `Astéroides/ast4.png` | terreAsteroides |
+| Asteroids (Mars) | `Astéroides/ast2_mars.png` | marsAsteroides |
+| Enemies (Terre) | `Sprites/monstre.png` | terreMonstres |
+| Enemies (Mars) | `Sprites/monstre_mars.png` | marsMonstres |
+| Boss (Terre) | `Sprites/pacman.png` | terreBoss |
+| Boss (Mars) | `Sprites/pacman_mars.png` | marsBoss |
+| Boss (Lune) | `Sprites/lune.png` | luneBoss |
+| Fuel pickups | `Sprites/fuelTank.png` | fuelTank |
+| Lasers (red) | `Sprites/redLaser.png` | laserRouge |
+| Lasers (green) | `Sprites/greenLaser.png` | laserVert |
+| Lasers (green side) | `Sprites/greenLaserTurnt.png` | laserVertCote |
 
-| Element | Asset | Position | Behavior |
-|---|---|---|---|
-| Asteroids (Terre) | `Astéroides/ast4.png` | Spawn top, move down | Destroyed by lasers or ship collision |
-| Asteroids (Mars) | `Astéroides/ast2_mars.png` | Mars level only | Same behavior, different sprite |
-| Enemies (Terre) | `Sprites/monstre.png` | Spawn top, move in patterns | Damaged by lasers, killed on contact (loaded as `terreMonstres` in ImageFiles.java line 115) |
-| Enemies (Mars) | `Sprites/monstre_mars.png` | Mars level only | Same behavior, different sprite (loaded as `marsMonstres` line 110) |
-| Boss (Terre) | `Sprites/pacman.png` | Spawn after altitude ≥ 2500km | BossTerre — killed on contact, triggers CutsceneMid (loaded as `terreBoss` line 117) |
-| Boss (Mars) | `Sprites/pacman_mars.png` | Mars level only | BossMars — same behavior (loaded as `marsBoss` line 112) |
-| Boss (Lune/Moon) | `Sprites/lune.png` | Spawn at altitude 384400km | BossLune — final boss (loaded as `luneBoss` line 118) |
-| Fuel pickups | `Sprites/fuelTank.png` | Spawn randomly (1/10000 chance per frame) | Collectible: +2500 fuel (loaded as `fuelTank` line 172) |
+### Enemy behaviors:
+- **Asteroids:** spawn at random x (0–495), constant downward speed (400), removed when y > 810 (FenetreJeu.java lines 300–310)
+- **Enemies:** spawn patterns vary by level, removed when y > 810 (lines 312–323)
+- **Fuel pickups:** very rare spawn (2500 fuel), removed on collection or y > 810 (lines 325–333)
+- **Lasers:** removed when off-screen (y < -10, y > 820, x > 560, x < -10) (lines 334–341)
 
-### Enemy behaviors (from `Niveau.java`):
-- `Monstre` base class: movement patterns (zigzag, straight down)
-  - `MechantZigZag`: spawns at random x (1–500), y=-20, speed randomized
-  - Spawn rate: 1% per frame (~144 times/sec)
-- `Boss` subclasses: Terre, Mars, Lune bosses with unique attack patterns
-  - Terre boss spawns at altitude ≥ 2500, position (50, -240), speed (0, 90)
-  - Mars boss spawns similarly
-  - Lune boss spawns at altitude 384400km (Moon distance in km)
-- Asteroids: random spawn rate (1% per frame), random x position (0–495), constant downward speed (400)
-- Fuel pickups: very rare spawn (1/10000), slower fall speed (100)
-
-### Collision detection:
-- Laser ↔ Asteroid → both destroyed
-- Laser ↔ Enemy → enemy takes damage, laser destroyed
-- Ship ↔ Asteroid → ship loses 0.2 HP
-- Ship ↔ Enemy → enemy destroyed, ship loses 0.05 HP
-- Ship ↔ Boss → ship loses 0.5 HP
-- Ship ↔ Laser (enemy) → ship loses 0.1 HP
-- Ship ↔ Fuel pickup → +2500 fuel (capped at max)
-
-### Level scripts:
-- `TerreLevel` → spawn asteroids (altitude < 1000), spawn mobs (altitude ≥ 1000), spawn boss (altitude ≥ 2500)
-- `MarsLevel` → Mars variant
-- `ArcadeLevel` → arcade mode variant
-- Script runs each frame: `scriptNiveau(listeMonstre, listeAsteroides, listeFuelTank, altitude, nbast, nbkill, vaisseau)`
+### Collision damage (FenetreJeu.java detecteCollisionVaisseau):
+| Collision | Damage |
+|---|---|
+| Ship ↔ Asteroid | -0.2 HP, asteroid destroyed |
+| Ship ↔ Enemy | -0.05 HP, enemy destroyed |
+| Ship ↔ Boss | -0.5 HP |
+| Ship ↔ Laser (enemy) | -0.1 HP, laser destroyed |
+| Ship ↔ Fuel pickup | +2500 fuel (capped at max) |
 
 ### Boss progression:
 1. Kill Terre boss → **CutsceneMid** → Mars level
-2. Kill Mars boss → **CutsceneMid** → returns to Mars level (loop, original has no Mars cutscene)
+2. Kill Mars boss → **CutsceneMid** → returns to Mars level (loop)
 3. Kill Lune boss (at 384400km) → **CutsceneEnd** → Game Over → Menu
-
-**Deliverable:** Full gameplay loop with enemies, asteroids, pickups, collisions, death, and boss progression.
 
 ---
 
-## Phase 9: Cutscenes — "Story Beats"
-
-**Goal:** Add all three cutscene screens with their exact behavior.
+## Phase 9: Cutscenes & Scores — "Story Beats"
 
 ### CutsceneMid (State 5) — "Post-Boss Transition"
 
-Triggered after killing the Terre boss. The player must reach the top of the screen to advance.
+Triggered after killing the Terre boss.
 
-| Element | Asset | Position | Behavior |
-|---|---|---|---|
-| Cutscene image | `Cutscenes/cutsceneMid.png` | (0, 0), full-screen | Mid-game story image |
-| **Next button** | `Instructions/flecheNext.png` | (665, 710), 56×42 | Advances to Mars level → `game.enterState(3)` (DécollageScene) |
+| Element | Asset | Position | Size | Source |
+|---|---|---|---|---|
+| Cutscene image | `Cutscenes/cutsceneMid.png` | (0, 0) | Full-screen | CutsceneMid.java line 54 |
+| **Next button** | `Instructions/flecheNext.png` | (665, 710) | 56×42 | CutsceneMid.java line 42 |
 
-- ENTER key also advances (CutsceneMid.java line 79)
-- After pressing Next: increments level ID (`setIDniveau(IDniveau + 1)`), creates new Decollage state → launch for next level
+- ENTER key also advances (line 79)
+- After pressing Next: increments level ID (`setIDniveau(IDniveau + 1)`), creates new Decollage → launch for next level
 
-### CutsceneEnd (State 8) — "Mission Complete"
+### CutsceneEnd (State 6) — "Mission Complete"
 
 Shown after killing the Lune boss and reaching the end.
 
-| Element | Asset | Position | Behavior |
-|---|---|---|---|
-| Cutscene image | `Cutscenes/cutsceneEnd.png` | (0, 0), full-screen | Final story image |
-| "Votre partie" | `FinPartie/votrepartie.png` | (10, 405) | "Your game" label |
-| "Classement" | `FinPartie/classement.png` | (360, 405) | "Best scores" label |
-| **Menu button** | `Options/btnRetourMenu.png` (reused) | (250, 675), 250×100 | Click/ENTER: `game.enterState(0)` → MenuScene |
-
-### Stats displayed (on both CutsceneEnd and FinPartie/Death screen):
-```
-Votre partie:                    Classement:
-Altitude:     [current] km       Altitude:     [best] km
-Astéroides détruits: [current]   Astéroides détruits: [best]
-Monstres tués:  [current]        Monstres tués:  [best]
-```
-- Leaderboard: reads/writes `config/Leaderboard.txt` → Web: use `localStorage` (JSON array of `{altitude, asteroids, kills}`)
+| Element | Asset | Position | Size | Source |
+|---|---|---|---|---|
+| Cutscene image | `Cutscenes/cutsceneEnd.png` | (0, 0) | Full-screen | CutsceneEnd.java line 57 |
+| "Votre partie" label | `FinPartie/votrepartie.png` | (10, 405) | — | CutsceneEnd.java line 61 |
+| "Classement" label | `FinPartie/classement.png` | (360, 405) | — | CutsceneEnd.java line 60 |
+| **Menu button** | `Options/btnRetourMenu.png` | (250, 675) | 250×100 | CutsceneEnd.java line 45 |
 
 ### FinPartie (State 7) — "Game Over" (Death screen)
 
 Shown when player dies during gameplay (life ≤ 0).
 
-| Element | Asset | Position | Behavior |
-|---|---|---|---|
-| Background | `FinPartie/deathscreen.png` | (0, 0) | Death screen background |
-| "Votre partie" | `FinPartie/votrepartie.png` | (10, 400) | "Your game" label |
-| "Classement" | `FinPartie/classement.png` | (360, 400) | "Best scores" label |
-| **Return button** | `Options/btnRetourMenu.png` (reused) | (250, 700), 250×100 | Click: `game.enterState(0)` → MenuScene |
+| Element | Asset | Position | Size | Source |
+|---|---|---|---|---|
+| Background | `FinPartie/deathscreen.png` | (0, 0) | — | FinPartie.java line 67 |
+| "Votre partie" label | `FinPartie/votrepartie.png` | (10, 400) | — | FinPartie.java line 69 |
+| "Classement" label | `FinPartie/classement.png` | (360, 400) | — | FinPartie.java line 68 |
+| **Return button** | `Options/btnRetourMenu.png` | (250, 700) | 250×100 | FinPartie.java line 72 |
 
-**Note:** The original `FinPartie.java` uses y=400 for labels and y=700 for the button. `CutsceneEnd.java` uses y=405 and y=675 (slight offset).
-
-**Deliverable:** All three cutscene screens with score display and navigation.
+### Stats displayed (y-offsets from label positions):
+```
+Votre partie:                    Classement:
+Altitude:     [current] km (y+100) Altitude:     [best] km (y+100)
+Astéroides détruits: [current]    Astéroides détruits: [best]
+Monstres tués:  [current]         Monstres tués:  [best]
+```
+- **CutsceneEnd:** labels at y=405, stats at y=505/535/565, divider line (357,415) to (357,615)
+- **FinPartie:** labels at y=400, stats at y=500/530/560, divider line (357,410) to (357,610)
+- Leaderboard: reads/writes `config/Leaderboard.txt` → Web: use `localStorage`
 
 ---
 
 ## Phase 10: Polish
 
-**Goal:** Polish touches, transitions, and remaining details.
-
-### What to build (using real assets):
-
-| Element | Asset | Position | Behavior |
-|---|---|---|---|
-| **Explosion animation** | `Decollage/Explosion.gif` | Centered on ship on crash | Animated explosion (rendered in launch crash popup) |
+| Element | Asset | Source |
+|---|---|---|
+| **Explosion animation** | `Decollage/Explosion.gif` | Decollage.java |
 
 ### Polish items:
-- Button hover effects (already in Phase 1, extend to all scenes)
+- Button hover effects (extend to all scenes)
 - Smooth transitions between scenes (fade)
-- Seamless background scrolling (`Sprites/backgroundSeamless.jpg` tiles in 4 directions based on ship horizontal movement, original `Background.java` lines 27–34)
-- Sound placeholders (Web Audio API — no SFX in original, but framework in place)
-
-**Deliverable:** Complete game with all screens, transitions, and polish.
+- Seamless background scrolling (Background.java 4-way tiling)
+- Sound placeholders (Web Audio API)
 
 ---
 
-## Asset Inventory (for reference)
+## Asset Inventory (verified against ImageFiles.java)
 
-### Menu (Phase 1) — **loaded via ImageFiles.java lines 120–129**
+### Menu (State 0) — `ImageFiles.java lines 120–129`
 ```
 MenuPrincipal/MenuPrincipalBackground.png
 MenuPrincipal/porteGauche.png
@@ -489,14 +466,14 @@ MenuPrincipal/btnMenuInstructions.png
 MenuPrincipal/btnMenuQuitter.png
 ```
 
-### Cutscenes (Phases 1.5, 9) — **loaded via ImageFiles.java lines 189–193**
+### Cutscenes (States 1, 5, 6) — `ImageFiles.java lines 189–193`
 ```
-Cutscenes/cutsceneStart.png   (intro — Phase 1.5)
-Cutscenes/cutsceneMid.png     (post-boss — Phase 9)
-Cutscenes/cutsceneEnd.png     (end — Phase 9)
+Cutscenes/cutsceneStart.png   (State 1)
+Cutscenes/cutsceneMid.png     (State 5)
+Cutscenes/cutsceneEnd.png     (State 6)
 ```
 
-### Instructions (Phase 2) — **loaded via ImageFiles.java lines 195–200**
+### Instructions (State 9) — `ImageFiles.java lines 195–200`
 ```
 Instructions/instructions1.png
 Instructions/instructions2.png
@@ -506,7 +483,7 @@ Instructions/flechePrevious.png
 Instructions/boutonSortir.png
 ```
 
-### Hangar (Phases 3–4) — **loaded via ImageFiles.java lines 131–145, 174–175**
+### Hangar (State 2) — `ImageFiles.java lines 131–145, 174–175`
 ```
 Hangar/hangar_bg.png
 Hangar/message.png
@@ -526,67 +503,39 @@ Boutons/flecheGauche.png
 Boutons/flecheDroite.png
 ```
 
-### Hangar Parts (Phase 4) — **loaded via ImageFiles.java lines 147–154**
+### Hangar Parts — `ImageFiles.java lines 147–154`
 ```
-Pieces/cockpit.png            (loaded as pieceCockpit)
-Pieces/corpsBleu.png          (loaded as pieceFuelTankBleu)
-Pieces/moteurPink.png         (loaded as pieceMoteurRose)
-Pieces/trouVide.png           (loaded as pieceVide)
-
-Pieces/Nez/nezBleuU.png       (loaded as pieceNezBleu)
-Pieces/Nez/nezVertU.png       (loaded as pieceNezShoot)
-Pieces/Nez/ailesDuridD.png    (loaded as pieceAileronDuridDroite)
-Pieces/Nez/ailesDuridG.png    (loaded as pieceAileronDuridGauche)
-
-Pieces/Nez/nezBleuD.png
-Pieces/Nez/nezBleuG.png
-Pieces/Nez/nezBleuB.png
-Pieces/Nez/nezRouge.png
-Pieces/Nez/nezRougeU.png
-Pieces/Nez/nezRougeD.png
-Pieces/Nez/nezRougeG.png
-Pieces/Nez/nezRougeB.png
-Pieces/Nez/nezVertD.png
-Pieces/Nez/nezVertG.png
-Pieces/Nez/nezVertB.png
-
-Pieces/ailesDurid.png
-Pieces/ailesDuridD.png
-Pieces/ailesDuridG.png
-Pieces/ailesWow.png
-Pieces/ailesWowD.png
-Pieces/ailesWowG.png
-
-Pieces/corpsVert.png
-
-Pieces/moteurNoel.png
-Pieces/moteurNoelOLD.png
-
-Pieces/structure1.png
-Pieces/structure2.png
+Pieces/cockpit.png            (pieceCockpit)
+Pieces/corpsBleu.png          (pieceFuelTankBleu)
+Pieces/moteurPink.png         (pieceMoteurRose)
+Pieces/trouVide.png           (pieceVide)
+Pieces/Nez/nezBleuU.png       (pieceNezBleu)
+Pieces/Nez/nezVertU.png       (pieceNezShoot)
+Pieces/ailesDuridD.png        (pieceAileronDuridDroite)
+Pieces/ailesDuridG.png        (pieceAileronDuridGauche)
 ```
 
-### Launch (Phase 5) — **loaded via ImageFiles.java lines 109–119, 162–163**
+### Launch (State 3) — `ImageFiles.java lines 109–119, 162–163`
 ```
-Decollage/launch_bg.png       (Terre background — loaded as terreBackground line 114)
-Decollage/launch_bg_Mars.png  (Mars background — loaded as marsBackground line 109)
-Decollage/boutonDecoller.png  (loaded as btnDecoller line 145)
-Decollage/MessageNoob.png     (loaded as popupDecollage line 193)
-Decollage/Explosion.gif       (loaded as explosion line 162)
-```
-
-### HUD (Phases 5–8) — **loaded via ImageFiles.java lines 164–170**
-```
-HUD/contour.png               (loaded as hudContour)
-HUD/vie.png                   (loaded as hudVie / hubVie)
-HUD/shield.png                (loaded as hudShield / hubShield)
-HUD/shieldUP.png              (loaded as hubShieldUp)
-HUD/barvie.png                (loaded as hudBarreVie)
-HUD/gage.png                  (loaded as hudBarreFuel)
-HUD/fuel.png                  (loaded as hudFuel)
+Decollage/launch_bg.png       (terreBackground)
+Decollage/launch_bg_Mars.png  (marsBackground)
+Decollage/boutonDecoller.png  (btnDecoller)
+Decollage/MessageNoob.png     (popupDecollage)
+Decollage/Explosion.gif       (explosion)
 ```
 
-### Options (Phase 6) — **loaded via ImageFiles.java lines 177–184**
+### HUD — `ImageFiles.java lines 164–170`
+```
+HUD/contour.png               (hudContour)
+HUD/vie.png                   (hudVie/hubVie)
+HUD/shield.png                (hudShield/hubShield)
+HUD/shieldUP.png              (hubShieldUp)
+HUD/barvie.png                (hudBarreVie)
+HUD/gage.png                  (hudBarreFuel)
+HUD/fuel.png                  (hudFuel)
+```
+
+### Options (State 8) — `ImageFiles.java lines 177–184`
 ```
 Options/backgroundOptions.png
 Options/btnReprendre.png
@@ -594,31 +543,31 @@ Options/btnRetourMenu.png
 Options/btnRetourHangar.png
 Options/btnRetourHangarGrayed.png
 Options/btnInstructions.png
-Boutons/Options.png           (loaded as btnOptions)
-Boutons/OptionsHg.png         (loaded as btnOptionsHg)
+Boutons/Options.png           (btnOptions)
+Boutons/OptionsHg.png         (btnOptionsHg)
 ```
 
-### Sprites (Phases 7–8) — **loaded via ImageFiles.java lines 109–118, 156–158, 172**
+### Sprites — `ImageFiles.java lines 109–118, 156–158, 172`
 ```
-Sprites/backgroundSeamless.jpg  (game background — loaded as gameBackground line 160)
-Sprites/redLaser.png            (loaded as laserRouge)
-Sprites/greenLaser.png          (loaded as laserVert)
-Sprites/greenLaserTurnt.png     (loaded as laserVertCote)
-Sprites/fuelTank.png            (loaded as fuelTank)
-Sprites/monstre.png             (Terre enemies — loaded as terreMonstres)
-Sprites/monstre_mars.png        (Mars enemies — loaded as marsMonstres)
-Sprites/pacman.png              (Terre boss — loaded as terreBoss)
-Sprites/pacman_mars.png         (Mars boss — loaded as marsBoss)
-Sprites/lune.png                (Lune boss — loaded as luneBoss)
-```
-
-### Asteroids (Phase 8) — **loaded via ImageFiles.java lines 111, 116**
-```
-Astéroides/ast4.png             (Terre asteroids — loaded as terreAsteroides)
-Astéroides/ast2_mars.png        (Mars asteroids — loaded as marsAsteroides)
+Sprites/backgroundSeamless.jpg  (gameBackground)
+Sprites/redLaser.png            (laserRouge)
+Sprites/greenLaser.png          (laserVert)
+Sprites/greenLaserTurnt.png     (laserVertCote)
+Sprites/fuelTank.png            (fuelTank)
+Sprites/monstre.png             (terreMonstres)
+Sprites/monstre_mars.png        (marsMonstres)
+Sprites/pacman.png              (terreBoss)
+Sprites/pacman_mars.png         (marsBoss)
+Sprites/lune.png                (luneBoss)
 ```
 
-### Game Over / CutsceneEnd (Phase 9) — **loaded via ImageFiles.java lines 185–187**
+### Asteroids — `ImageFiles.java lines 111, 116`
+```
+Astéroides/ast4.png             (terreAsteroides)
+Astéroides/ast2_mars.png        (marsAsteroides)
+```
+
+### Game Over / CutsceneEnd (States 7, 6) — `ImageFiles.java lines 185–187`
 ```
 FinPartie/deathscreen.png
 FinPartie/votrepartie.png
@@ -638,21 +587,18 @@ Boutons/back.png                — exists in directory but never referenced
 Phase 0: Foundation
     │
     ├──► Phase 1: Main Menu (State 0) ─────────────────────┐
-    │   └─► Aventure → Phase 1.5                           │
-    ├──► Phase 1.5: CutsceneStart (State 1) ────────────────┼──► Phase 3: Hangar Part 1 (State 2)
+    │   └─► Aventure → Phase 2: CutsceneStart               │
+    ├──► Phase 2: CutsceneStart (State 1) ──────────────────┼──► Phase 3: Hangar
     │   └─► Arcade → Phase 7 (Direct)                     │
     │                                                        │
-    ├──► Phase 2: Instructions (State 9) ───────────────────┤ (used by Menu and Options)
-    ├──► Phase 3: Hangar Part 1 (State 2) ──────────────────┼──► Phase 4: Hangar Part 2
-    ├──► Phase 4: Hangar Part 2 ────────────────────────────┼──► Phase 5: Launch (State 3)
-    ├──► Phase 5: Launch ───────────────────────────────────┼──► Phase 7: Gameplay Part 1 (State 4)
+    ├──► Phase 4: Instructions (State 9) ───────────────────┤ (used by Menu and Options)
+    ├──► Phase 3: Hangar (State 2) ─────────────────────────┼──► Phase 5: Launch (State 3)
+    ├──► Phase 5: Launch ───────────────────────────────────┼──► Phase 7: Gameplay (State 4)
     │   └─► Success → Phase 7                                │
     ├──► Phase 6: Options (State 8) ────────────────────────┤ (ESC from anywhere)
-    ├──► Phase 7: Gameplay Part 1 ──────────────────────────┼──► Phase 8: Gameplay Part 2
+    ├──► Phase 7: Gameplay (State 4) ───────────────────────┼──► (boss killed → Phase 8)
     │                                                        │
-    ├──► Phase 8: Gameplay Part 2 ──────────────────────────┼──► (boss killed → Phase 9)
-    │                                                        │
-    └──► Phase 9: Cutscenes (States 5, 8, 7) ───────────────┘
+    └──► Phase 8: Cutscenes & Scores (States 5, 6, 7) ──────┘
         (CutsceneMid after Terre boss, CutsceneEnd after Lune boss,
          FinPartie on death — all feed back to Menu or Launch)
 ```
@@ -669,13 +615,11 @@ Phase 0: Foundation
 | 3 | `Decollage` | LaunchScene | Launch sequence |
 | 4 | `FenetreJeu` | GameplayScene | Main gameplay |
 | 5 | `CutsceneMid` | CutsceneMidScene | Post-boss transition |
-| 6 | *(not in Game1.initStatesList)* | — | *(unused in original)* |
+| 6 | `CutsceneEnd` | CutsceneEndScene | Final cutscene + scores |
 | 7 | `FinPartie` | GameOverScene | Death screen |
-| 8 | `CutsceneEnd` | CutsceneEndScene | Final cutscene + scores |
+| 8 | `Options` | OptionsScene | Pause menu |
 | 9 | `Instructions` | InstructionsScene | Tutorial |
-
-Note: `Game1.java` adds states in the order `[0, 1(FenetreJeu), 2(Hangar), 3(Decollage), 4(Options), 5(FinPartie), 6(CutsceneMid), 7(Instructions), 8(CutsceneStart), 9(CutsceneEnd)]` — but the actual `getID()` return values define the real state indices, which are what the table above shows. The `addState()` call order is just registration order, not state ID.
 
 ---
 
-Every phase is a **working prototype** of its screen. After Phase 1, the player can start the game and interact with the menu. After Phase 2, they can read instructions. After Phase 3, they can walk into the hangar. After Phase 5, they can launch. After Phase 8, they can fight bosses. After Phase 9, the full adventure loop is playable. Each phase makes the game more complete, always using real assets.
+Every phase is a **working prototype** of its screen. After Phase 0, the player can start the game and interact with the menu. After Phase 2, they can read instructions. After Phase 3, they can walk into the hangar. After Phase 5, they can launch. After Phase 7, they can fight enemies. After Phase 8, the full adventure loop is playable. Each phase makes the game more complete, always using real assets.

@@ -1,6 +1,7 @@
 import { Scene, GameObjects } from 'phaser';
 import { SceneNames } from '../data/SceneNames';
 import { GameStore } from '../data/GameStore';
+import { GAME_HEIGHT } from '../data/Config';
 
 /**
  * MenuScene — State 0: Main menu.
@@ -10,11 +11,14 @@ import { GameStore } from '../data/GameStore';
  * - Left and right door decorations
  * - 4 interactive buttons: Aventure Spatiale, Arcade, Instructions, Quitter
  * - Hover states and click logging
+ *
+ * Window: 750×800 (from Main.java line 23)
+ * Layout: porteGauche(0,0) + bg(100,0, 550×800) + porteDroite(650,0) = 750px wide
  */
 export class MenuScene extends Scene {
   private store = GameStore.getInstance();
 
-  private _doors: { left: GameObjects.Image; right: GameObjects.Image } | null = null;
+  private _doors: { left: GameObjects.Sprite; right: GameObjects.Sprite } | null = null;
   private _buttons: {
     aventure: MenuButton;
     arcade: MenuButton;
@@ -27,41 +31,36 @@ export class MenuScene extends Scene {
   }
 
   create(): void {
-    const { width, height } = this.scale;
-
     // ── Background ───────────────────────────────────────────────
-    // (100, 0), stretched to fill
+    // Image: 550×800 at (100, 0) — exact from Menu.java line 99
     const bg = this.add.image(100, 0, 'menuBg').setOrigin(0, 0);
-    bg.setDisplaySize(width, height);
+    bg.setDisplaySize(550, GAME_HEIGHT);
 
     // ── Left & Right Doors ───────────────────────────────────────
+    // Images: 100×800 each
     this._doors = {
-      left: this.add.image(0, 0, 'porteGauche').setOrigin(0, 0),
-      right: this.add.image(650, 0, 'porteDroite').setOrigin(0, 0),
+      left: this.add.sprite(0, 0, 'porteGauche').setOrigin(0, 0),
+      right: this.add.sprite(650, 0, 'porteDroite').setOrigin(0, 0),
     };
-    // Ensure doors stay in scene (used implicitly by Phaser)
     void this._doors.left;
     void this._doors.right;
 
     // ── Buttons ──────────────────────────────────────────────────
-    // Coordinates from Menu.java lines 76–85: (x, y), 391×71
+    // Coordinates from Menu.java lines 76–85: (x, y), 391×72
+    // Buttons are in the left area of the menu (x=180 to 571)
     this._buttons = {
       aventure: this.createButton(180, 300, 'btnAventure', 'Aventure Spatiale'),
       arcade: this.createButton(180, 420, 'btnArcade', 'Arcade'),
       instructions: this.createButton(180, 540, 'btnInstructions', 'Instructions'),
       quitter: this.createButton(180, 660, 'btnQuitter', 'Quitter'),
     };
-    // Ensure buttons stay in scene (used implicitly by Phaser)
     void this._buttons.aventure;
     void this._buttons.arcade;
     void this._buttons.instructions;
     void this._buttons.quitter;
 
-    // ── Title / Logo (optional decorative element if available) ──
-    // The original menu may have a title overlay; skip if not loaded yet
-
     // Log that the menu is ready
-    console.log('[MenuScene] Main menu rendered');
+    console.log('[MenuScene] Main menu rendered (750×800)');
   }
 
   /**
