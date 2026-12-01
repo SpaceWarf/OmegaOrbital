@@ -65,6 +65,10 @@ export class MenuScene extends Scene {
 
   /**
    * Create an interactive menu button with hover states.
+   * 
+   * The MenuButton Container itself is not interactive — only its
+   * normalSprite is (Phaser requirement: interactive = setInteractive()).
+   * Pointer events must be registered on the sprite, not the container.
    */
   private createButton(
     x: number,
@@ -72,22 +76,8 @@ export class MenuScene extends Scene {
     textureKey: string,
     label: string
   ): MenuButton {
-    const button = new MenuButton(this, x, y, textureKey);
+    const button = new MenuButton(this, x, y, textureKey, label);
     this.add.existing(button);
-
-    button.on('pointerover', () => {
-      console.log(`[MenuScene] Button "${label}" hovered`);
-    });
-
-    button.on('pointerout', () => {
-      console.log(`[MenuScene] Button "${label}" unhovered`);
-    });
-
-    button.on('pointerdown', () => {
-      console.log(`[MenuScene] Button "${label}" clicked`);
-      this.onButtonClick(label);
-    });
-
     return button;
   }
 
@@ -135,66 +125,35 @@ export class MenuScene extends Scene {
  */
 class MenuButton extends GameObjects.Container {
   private normalSprite: GameObjects.Sprite;
-  private hoverSprite: GameObjects.Sprite | null = null;
 
-  constructor(scene: Scene, x: number, y: number, textureKey: string) {
+  constructor(
+    scene: Scene,
+    x: number,
+    y: number,
+    textureKey: string,
+    label: string
+  ) {
     super(scene, x, y);
 
-    // Normal state sprite
+    // Normal state sprite — origin (0,0) matches Slick2D's top-left drawing
     this.normalSprite = scene.add.sprite(0, 0, textureKey);
+    this.normalSprite.setOrigin(0, 0);
     this.add(this.normalSprite);
 
-    // Make interactive with the same dimensions as the sprite
+    // Make interactive with the same dimensions as the sprite.
+    // Events MUST be registered here (on the sprite), not on the Container,
+    // because Phaser only fires pointer events on interactive targets.
     this.normalSprite.setInteractive({ useHandCursor: true });
 
-    // Try to load a hover variant (the original has _t and _f variants)
-    // The original code uses btnMenuAventureSpatiale.png directly,
-    // but the directory also has boutonmenu_A_t.png / _f.png etc.
-    // We'll attempt to use the _t (touch/pressed) variant if it exists.
-    // Map specific buttons to their hover variants
-    let hoverKey = textureKey;
-    if (textureKey === 'btnAventure') {
-      hoverKey = 'boutonmenu_A_t';
-    } else if (textureKey === 'btnArcade') {
-      hoverKey = 'boutonmenu_Arc_t';
-    } else if (textureKey === 'btnQuitter') {
-      hoverKey = 'boutonmenu_quit_t';
-    }
-
-    // Check if the hover texture was loaded (it may not exist for all buttons)
-    if (scene.textures.exists(hoverKey)) {
-      this.hoverSprite = scene.add.sprite(0, 0, hoverKey);
-      this.hoverSprite.setVisible(false);
-      this.add(this.hoverSprite);
-    }
-
-    // Pointer events for hover effect
-    this.normalSprite.on('pointerover', () => {
-      if (this.hoverSprite) {
-        this.normalSprite.setVisible(false);
-        this.hoverSprite.setVisible(true);
-        this.hoverSprite.setScale(1.05); // Slight scale-up for feedback
-      }
-    });
-
-    this.normalSprite.on('pointerout', () => {
-      if (this.hoverSprite) {
-        this.hoverSprite.setVisible(false);
-        this.hoverSprite.setScale(1);
-        this.normalSprite.setVisible(true);
-      }
-    });
-
-    this.normalSprite.on('pointerdown', () => {
-      if (this.hoverSprite) {
-        this.hoverSprite.setScale(0.95); // Pressed effect
-      }
-    });
+    // Pointer events — only need pointerdown/pointerup for click detection.
+    // The original game has no hover effect, so we skip over/out entirely.
+    this.normalSprite.on('pointerdown', () => {});
 
     this.normalSprite.on('pointerup', () => {
-      if (this.hoverSprite) {
-        this.hoverSprite.setScale(1.05);
-      }
+      // Forward click to the scene (sprite is the interactive target)
+      console.log(`[MenuScene] Button "${label}" clicked`);
+      const sceneObj = scene as MenuScene;
+      sceneObj.onButtonClick(label);
     });
 
     scene.add.existing(this);

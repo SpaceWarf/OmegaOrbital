@@ -623,3 +623,21 @@ Phase 0: Foundation
 ---
 
 Every phase is a **working prototype** of its screen. After Phase 0, the player can start the game and interact with the menu. After Phase 2, they can read instructions. After Phase 3, they can walk into the hangar. After Phase 5, they can launch. After Phase 7, they can fight enemies. After Phase 8, the full adventure loop is playable. Each phase makes the game more complete, always using real assets.
+
+---
+
+## Learnings & Gotchas
+
+### Phaser Scale Mode
+- `Phaser.Scale.FIT` resizes the canvas to fit the browser window — use `Phaser.Scale.NONE` to lock to the configured resolution (750×800).
+- Always verify dimensions in the browser after config changes — dev server may serve a stale build.
+
+### Phaser vs Slick2D Origin — Critical
+- **Phaser sprites default to center origin `(0.5, 0.5)`.** Slick2D draws from top-left `(0, 0)`.
+- This means **every sprite that uses original game coordinates must call `setOrigin(0, 0)`**, or it will be shifted by half its image dimensions.
+- Verified: Phaser and Slick2D use the same convention (width first, height second) — they are NOT inverted.
+- Affected scenes: MenuScene (buttons), and all future scenes placing sprites using original coordinates. **Apply `setOrigin(0, 0)` to every sprite that references a position from the original Java code.**
+- Background images and full-screen elements that use `(0, 0)` origin explicitly are safe; it's positioned elements that are at risk.
+
+### Build Cache
+- After making code changes, always reload the browser page — the dev server may serve a cached version of a previous build.
