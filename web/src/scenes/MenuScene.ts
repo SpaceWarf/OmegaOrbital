@@ -84,7 +84,7 @@ export class MenuScene extends Scene {
   /**
    * Handle button click — log intent and transition to the appropriate scene.
    */
-  private onButtonClick(label: string): void {
+  public onButtonClick(label: string): void {
     switch (label) {
       case 'Aventure Spatiale':
         console.log('[MenuScene] Start Adventure → CutsceneStart');

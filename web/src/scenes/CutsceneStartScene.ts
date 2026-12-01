@@ -11,8 +11,7 @@ import { GAME_HEIGHT } from '../data/Config';
  * Window: 750×800 (from Main.java line 23)
  */
 export class CutsceneStartScene extends Scene {
-  private nextBtn: GameObjects.Sprite;
-  private _isHovered = false;
+  private nextBtn!: GameObjects.Sprite;
 
   constructor() {
     super(SceneNames.CutsceneStart);
