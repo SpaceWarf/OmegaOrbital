@@ -1,7 +1,6 @@
 import { Scene, GameObjects } from 'phaser';
 import { SceneNames } from '../data/SceneNames';
 import { GAME_HEIGHT, GRID_SIZE, PLAYABLE_WIDTH } from '../data/Config';
-import { ShipData, ShipPieceData } from '../data/ShipData';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -146,16 +145,6 @@ export class HangarScene extends Scene {
     this.cockpit = this.add.sprite(260, 360, 'cockpit');
     this.cockpit.setOrigin(0, 0);
     this.placedPieces.push(this.cockpit);
-
-    // Initialize ShipData with cockpit
-    const cockpitData: ShipPieceData = {
-      texture: 'cockpit',
-      x: 260,
-      y: 360,
-      mass: 500,
-      type: 'cockpit',
-    };
-    ShipData.getInstance().setPieces([cockpitData]);
 
     // ── Bottom controls (layer 3) ──────────────────────────────────
     // Trash can: (580, 720), 50×62 — Hangar.java line 528
@@ -428,17 +417,6 @@ export class HangarScene extends Scene {
       this.dragPiece.setPosition(clampedX, clampedY);
       this.dragPiece.setInteractive({ useHandCursor: true });
 
-      // Save piece data to ShipData singleton
-      const pieceData: ShipPieceData = {
-        texture: this.dragData.texture,
-        x: clampedX,
-        y: clampedY,
-        mass: this.dragData.type === 'moteur' ? 200 : this.dragData.type === 'tank' ? 500 : 100,
-        fuelMass: this.dragData.type === 'tank' ? 2000 : 0,
-        type: this.dragData.type,
-      };
-      ShipData.getInstance().addPiece(pieceData);
-
       // Allow re-dragging placed pieces
       this.dragPiece.on('pointerdown', () => {
         this.startDragPlaced(this.dragPiece);
@@ -586,17 +564,6 @@ export class HangarScene extends Scene {
     const toRemove = this.placedPieces.filter((p) => p !== this.cockpit);
     toRemove.forEach((p) => p.destroy());
     this.placedPieces = [this.cockpit];
-
-    // Reset ShipData to cockpit only
-    ShipData.getInstance().setPieces([
-      {
-        texture: 'cockpit',
-        x: 260,
-        y: 360,
-        mass: 500,
-        type: 'cockpit',
-      },
-    ]);
 
     // Reset center markers to cockpit position
     this.updateCenterMarkers();
