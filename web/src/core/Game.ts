@@ -1,21 +1,46 @@
 import { GameState } from '../states/GameState';
 import { InputManager } from './InputManager';
+import type { StateHost } from '../states/StateHost';
 
 /**
- * Core game loop — a TypeScript analogue of Slick's BasicGameLoop.
- * Runs update() at a fixed 60 ticks/second with render() following,
- * matching the tick-based logic of the original Java game.
+ * Core game loop + state registry — the TypeScript analogue of Slick's
+ * StateBasedGame (as specialised by the game's Game1 subclass).
+ *
+ * State machine semantics (verified against the Slick source):
+ *  - Every registered state's init() is called exactly ONCE at startup
+ *    (Slick's StateBasedGame.init iterates states.values() and calls init on
+ *    each); enterState() never re-inits.
+ *  - The FIRST state registered becomes the current state without any
+ *    enterState call (Slick's addState: `if (currentState.getID() == -1)`).
+ *  - Game1.java keeps a history list starting with [0]; its enterState override
+ *    pops TWO entries when leaving state 9 (Instructions), then pushes the new
+ *    id. getLastState() returns history[size-2]. All of that is mirrored here.
+ *  - Slick swaps the current state on the next update tick after enterState;
+ *    this port swaps synchronously (accepted as equivalent — no observable
+ *    difference on reachable paths, see README).
+ *
+ * The update loop runs at a fixed 60 ticks/second and passes t = 1000/60
+ * (16.667 ms) to each state's update(), matching the Java game's int delta
+ * (Java's Slick timer yields 16 at a locked 60 Hz; see README).
  */
-export class Game {
+export class Game implements StateHost {
   private readonly context: CanvasRenderingContext2D;
   private readonly input: InputManager;
   private readonly width: number;
   private readonly height: number;
 
-  private state: GameState | null = null;
+  private readonly factories = new Map<number, (game: Game) => GameState>();
+  private readonly states = new Map<number, GameState>();
+
+  /** Game1.java: listeStatesEntres = new ArrayList(); add(0). */
+  private readonly history: number[] = [0];
+  private current: GameState | null = null;
+  private currentStateID = -1;
+
   private running = false;
 
-  private static readonly TICK_NANOS = 1_000_000_000 / 60;
+  /** The Java game's per-tick delta (int milliseconds at 60 Hz). */
+  static readonly TICK_MS = 1000 / 60;
 
   constructor(
     context: CanvasRenderingContext2D,
@@ -29,13 +54,56 @@ export class Game {
     this.height = height;
   }
 
-  /** Switch to a new game state (menu, gameplay, hangar, ...). */
-  changeState(state: GameState): void {
-    if (this.state) {
-      this.state.dispose();
-    }
-    this.state = state;
+  /**
+   * Register a state (Java: Game1.initStatesList → addState). The state is
+   * created and init()'d immediately — exactly once, like Slick. The first
+   * state registered becomes the current state (Slick's addState quirk).
+   */
+  registerState(id: number, factory: (game: Game) => GameState): void {
+    this.factories.set(id, factory);
+    const state = factory(this);
     state.init(this);
+    this.states.set(id, state);
+    if (this.current === null) {
+      this.current = state;
+      this.currentStateID = id;
+    }
+  }
+
+  /** Java StateBasedGame.getState(id): fetch a registered state (never null here). */
+  getState(id: number): GameState {
+    const state = this.states.get(id);
+    if (!state) {
+      throw new Error(`No game state registered with the ID: ${id}`);
+    }
+    return state;
+  }
+
+  /** Java Game1.getLastState(): the previously-entered state ID. */
+  getLastState(): number {
+    return this.history[this.history.length - 2];
+  }
+
+  /** Java Game1.enterState(id): history bookkeeping + state swap. */
+  enterState(id: number): void {
+    // Game1.java quirk: leaving Instructions (9) pops two history entries.
+    if (this.currentStateID === 9) {
+      this.history.pop();
+      this.history.pop();
+    }
+    this.history.push(id);
+
+    const next = this.getState(id);
+    this.current = next;
+    this.currentStateID = id;
+    // Web addition: reset the cursor when swapping states so a 'pointer'
+    // cursor never sticks over non-button content.
+    this.input.setCursor('default');
+  }
+
+  /** The currently active state (for debugging / introspection). */
+  get currentState(): GameState | null {
+    return this.current;
   }
 
   get canvasWidth(): number {
@@ -59,6 +127,7 @@ export class Game {
     this.running = true;
     let last = performance.now();
     let accumulator = 0;
+    const tickMs = Game.TICK_MS;
 
     const frame = (now: number): void => {
       if (!this.running) return;
@@ -66,9 +135,9 @@ export class Game {
       last = now;
       accumulator += elapsed;
 
-      while (accumulator >= Game.TICK_NANOS / 1_000_000) {
-        this.state?.update();
-        accumulator -= Game.TICK_NANOS / 1_000_000;
+      while (accumulator >= tickMs) {
+        this.current?.update(tickMs);
+        accumulator -= tickMs;
       }
 
       this.render();
@@ -84,6 +153,6 @@ export class Game {
 
   private render(): void {
     this.context.clearRect(0, 0, this.width, this.height);
-    this.state?.render(this.context);
+    this.current?.render(this.context);
   }
 }

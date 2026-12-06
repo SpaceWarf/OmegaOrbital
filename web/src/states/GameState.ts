@@ -3,18 +3,22 @@ import type { Game } from '../core/Game';
 /**
  * Base class for all game states. Mirrors the Java game's state machine:
  *
- * | # | Java state    | TS state        |
- * |---|---------------|-----------------|
- * | 0 | Main Menu     | MenuState       |
- * | 1 | Cutscene start| CutsceneState   |
- * | 2 | Hangar        | HangarState     |
- * | 3 | Decollage     | LaunchState     |
- * | 4 | Main gameplay | GameplayState   |
- * | 5 | Cutscene mid  | CutsceneState   |
- * | 6 | Cutscene end  | CutsceneState   |
- * | 7 | Game over     | GameOverState   |
- * | 8 | Options       | OptionsState    |
- * | 9 | Instructions  | InstructionsState|
+ * | # | Java state     | TS state          |
+ * |---|----------------|-------------------|
+ * | 0 | Menu           | MenuState         |
+ * | 1 | Cutscene start | CutsceneStartState|
+ * | 2 | Hangar         | HangarState       |
+ * | 3 | Decollage      | DecollageState    |
+ * | 4 | FenetreJeu     | FenetreJeuState   |
+ * | 5 | Cutscene mid   | CutsceneMidState  |
+ * | 6 | Cutscene end   | CutsceneEndState  |
+ * | 7 | FinPartie      | FinPartieState    |
+ * | 8 | Options        | OptionsState      |
+ * | 9 | Instructions   | InstructionsState |
+ *
+ * Slick calls each state's init() exactly once at startup; enterState() never
+ * re-inits (see core/Game.ts). Input events (key releases, mouse clicks) are
+ * queued by the InputManager and drained by the current state's update().
  */
 export abstract class GameState {
   protected game!: Game;
@@ -23,13 +27,16 @@ export abstract class GameState {
     this.game = game;
   }
 
-  /** Fixed-timestep logic tick (60 Hz), like Slick's Game.update(GameContainer, int). */
-  abstract update(): void;
+  /**
+   * Fixed-timestep logic tick (60 Hz), like Slick's Game.update(GameContainer, int).
+   * `t` is the elapsed time in milliseconds since the last tick (1000/60 ≈ 16.667).
+   */
+  abstract update(t: number): void;
 
   /** Per-frame rendering. */
   abstract render(ctx: CanvasRenderingContext2D): void;
 
-  /** Called when leaving this state for another. */
+  /** Called when leaving this state for another (unused by the registry port). */
   dispose(): void {
     // nothing by default
   }

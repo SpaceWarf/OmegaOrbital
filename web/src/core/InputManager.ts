@@ -23,12 +23,17 @@ export class InputManager {
   private mouseXValue = 0;
   private mouseYValue = 0;
 
+  /** Currently-held mouse buttons (Slick's Input.isMouseButtonDown analogue). */
+  private readonly mouseButtons = new Set<number>();
+
   /** Attach keyboard + mouse listeners. Call once at startup. */
   attach(canvas: HTMLCanvasElement): void {
     this.canvas = canvas;
     window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('keyup', this.onKeyUp);
     canvas.addEventListener('mousedown', this.onMouseDown);
+    // Button state must clear even when the release happens outside the canvas.
+    window.addEventListener('mouseup', this.onWindowMouseUp);
     canvas.addEventListener('mouseup', this.onMouseUp);
     canvas.addEventListener('mousemove', this.onMouseMove);
     // Right-click is a game input (piece vignette), not a context menu.
@@ -73,6 +78,7 @@ export class InputManager {
 
   private onMouseDown = (e: MouseEvent): void => {
     const pos = this.toCanvasCoords(e);
+    this.mouseButtons.add(e.button);
     if (e.button === 0) {
       this.pushClick(this.clicks, pos);
     } else if (e.button === 2) {
@@ -80,11 +86,20 @@ export class InputManager {
     }
   };
 
+  private onWindowMouseUp = (e: MouseEvent): void => {
+    this.mouseButtons.delete(e.button);
+  };
+
   private onMouseUp = (e: MouseEvent): void => {
     if (e.button === 0) {
       this.mouseUpPos = this.toCanvasCoords(e);
     }
   };
+
+  /** Slick's Input.isMouseButtonDown — true while the button is held. */
+  isMouseDown(button: 0 | 2): boolean {
+    return this.mouseButtons.has(button);
+  }
 
   private onMouseMove = (e: MouseEvent): void => {
     const pos = this.toCanvasCoords(e);

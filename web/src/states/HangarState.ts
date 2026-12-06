@@ -1,5 +1,4 @@
 import { GameState } from './GameState';
-import { PlaceholderState } from './PlaceholderState';
 import { Bouton } from '../objects/Bouton';
 import { Affichable } from '../objects/Affichable';
 import { Piece } from '../pieces/Piece';
@@ -12,6 +11,9 @@ import { Cockpit } from '../pieces/Cockpit';
 import { Direction, VALEURS, getOppose, getAdjacent, dirX, dirY } from '../pieces/Direction';
 import { Equations } from '../objects/Equations';
 import { Rectangle } from '../objects/Rectangle';
+import { Niveau } from '../niveaux/Niveau';
+import { Terre } from '../niveaux/Terre';
+import { Fusee } from '../objects/Fusee';
 import { loadImage } from '../core/Assets';
 
 /** Config files read by initialisePieces(), in the Java order. */
@@ -37,6 +39,9 @@ export class HangarState extends GameState {
   private imgCentreMasse: HTMLImageElement | null = null;
   private imgCentrePoussee: HTMLImageElement | null = null;
   private imgHudContour: HTMLImageElement | null = null;
+
+  /** Button images kept so creerNouveauHangar can rebuild the buttons (Java re-instantiates them). */
+  private btnImages: HTMLImageElement[] | null = null;
 
   private isPieceEnDeplacement = false;
   private isPiecePrecedemmentPlacee = false;
@@ -73,17 +78,22 @@ export class HangarState extends GameState {
   private loaded = false;
   private loadError: string | null = null;
 
-  /** Where to go when leaving to the menu (Java: game.getLastState()). */
-  private readonly onBackToMenu: () => void;
+  /** Java Hangar.niveauActuel: the level the hangar will launch into. */
+  private niveauActuel: Niveau | null = null;
 
-  constructor(onBackToMenu: () => void) {
-    super();
-    this.onBackToMenu = onBackToMenu;
-  }
+  /** Cached config text (Java re-reads config/*.txt on every creerNouveauHangar). */
+  private cfgTexts: string[] | null = null;
 
   override init(game: import('../core/Game').Game): void {
     super.init(game);
     this.resetLists();
+    // Java Hangar.init(): niveauActuel = new Terre(terre images)
+    this.niveauActuel = new Terre(
+      'assets/Decollage/launch_bg.png',
+      'assets/Sprites/monstre.png',
+      'assets/Astéroides/ast4.png',
+      'assets/Sprites/pacman.png'
+    );
 
     const imgPromises = Promise.all([
       loadImage('assets/Hangar/hangar_bg.png'),
@@ -129,8 +139,9 @@ export class HangarState extends GameState {
         this.imgCentreMasse = centreMasse;
         this.imgCentrePoussee = centrePoussee;
         this.imgHudContour = contour;
+        this.cfgTexts = cfgs;
 
-        this.instancieBoutons(trash, flecheBas, flecheHaut, flecheGauche, flecheDroite, toggleNez, toggleAilerons, toggleMoteurs, toggleTank, toggleAutre, optionsHg, boutonDecollage);
+        this.instancieBoutons([trash, flecheBas, flecheHaut, flecheGauche, flecheDroite, toggleNez, toggleAilerons, toggleMoteurs, toggleTank, toggleAutre, optionsHg, boutonDecollage]);
         this.initialisePieces(cfgs);
         this.loaded = true;
       })
@@ -200,9 +211,9 @@ export class HangarState extends GameState {
       }
       if (code === 'Escape') {
         // Java: ((Options) game.getState(8)).isTerre(true); game.enterState(8);
-        this.game.changeState(
-          new PlaceholderState('Options', this.onBackToMenu)
-        );
+        const options = this.game.getState(8) as import('./OptionsState').OptionsState;
+        options.isTerre(true);
+        this.game.enterState(8);
         return;
       }
       if (code === 'Digit0') {
@@ -254,7 +265,10 @@ export class HangarState extends GameState {
       } else if (this.btnAutre.contains(click.x, click.y)) {
         this.afficherPiecesType('Structure');
       } else if (this.btnOptions.contains(click.x, click.y)) {
-        this.game.changeState(new PlaceholderState('Options', this.onBackToMenu));
+        // Java: ((Options) game.getState(8)).isTerre(true); game.enterState(8);
+        const options = this.game.getState(8) as import('./OptionsState').OptionsState;
+        options.isTerre(true);
+        this.game.enterState(8);
         return;
       } else if (this.btnTrash.contains(click.x, click.y)) {
         this.listePiecesPlacees = [];
@@ -345,20 +359,13 @@ export class HangarState extends GameState {
   }
 
   /** Java instancieBoutons(): the 12 hangar buttons with their hitboxes. */
-  private instancieBoutons(
-    trash: HTMLImageElement,
-    flecheBas: HTMLImageElement,
-    flecheHaut: HTMLImageElement,
-    flecheGauche: HTMLImageElement,
-    flecheDroite: HTMLImageElement,
-    toggleNez: HTMLImageElement,
-    toggleAilerons: HTMLImageElement,
-    toggleMoteurs: HTMLImageElement,
-    toggleTank: HTMLImageElement,
-    toggleAutre: HTMLImageElement,
-    optionsHg: HTMLImageElement,
-    boutonDecollage: HTMLImageElement
-  ): void {
+  private instancieBoutons(imgs: HTMLImageElement[]): void {
+    const [
+      trash, flecheBas, flecheHaut, flecheGauche, flecheDroite,
+      toggleNez, toggleAilerons, toggleMoteurs, toggleTank, toggleAutre,
+      optionsHg, boutonDecollage,
+    ] = imgs;
+    this.btnImages = imgs;
     this.btnTrash = new Bouton(trash);
     this.btnTrash.setHitbox(580, 720, 50, 62);
 
@@ -642,11 +649,22 @@ export class HangarState extends GameState {
   /** Java keyReleased 1/ENTER + btnDecollage: build the ship and launch. */
   private lancerDecollage(): void {
     this.remplisTrous();
-    // TODO: Fusee.getInstance().construireVaisseau(listePiecesPlacees) once
-    // Fusee is ported (it feeds the Decollage/Gameplay states).
-    this.game.changeState(
-      new PlaceholderState('Decollage — Séquence de lancement', this.onBackToMenu)
-    );
+    Fusee.getInstance().construireVaisseau(this.listePiecesPlacees);
+    const decollage = this.game.getState(3) as import('./DecollageState').DecollageState;
+    decollage.nouveauDecollage(this.niveauActuel!);
+    this.game.enterState(3);
+  }
+
+  /**
+   * Java Hangar.creerNouveauHangar(Niveau): called by the menu's "Aventure
+   * Spatiale" button — resets the hangar lists, stores the level and rebuilds
+   * the parts catalog + starting cockpit.
+   */
+  creerNouveauHangar(niveauActuel: Niveau): void {
+    this.resetLists();
+    this.niveauActuel = niveauActuel;
+    if (this.btnImages) this.instancieBoutons(this.btnImages);
+    if (this.cfgTexts) this.initialisePieces(this.cfgTexts);
   }
 
   override render(ctx: CanvasRenderingContext2D): void {

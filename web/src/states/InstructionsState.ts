@@ -25,15 +25,6 @@ export class InstructionsState extends GameState {
   private loaded = false;
   private loadError: string | null = null;
 
-  /** Called when leaving (ESC or the sortir button) — the Java version
-   *  uses game.enterState(game.getLastState()). */
-  private readonly onBack: () => void;
-
-  constructor(onBack: () => void) {
-    super();
-    this.onBack = onBack;
-  }
-
   override init(game: import('../core/Game').Game): void {
     super.init(game);
 
@@ -67,10 +58,12 @@ export class InstructionsState extends GameState {
   override update(): void {
     if (!this.loaded) return;
 
-    // ESC returns to the previous state (Java: keyReleased KEY_ESCAPE)
-    if (this.game.keys.isKeyDown('Escape')) {
-      this.onBack();
-      return;
+    // Java keyReleased: ESC → game.enterState(game.getLastState())
+    for (const code of this.game.keys.takeKeyReleases()) {
+      if (code === 'Escape') {
+        this.game.enterState(this.game.getLastState());
+        return;
+      }
     }
 
     // Hover cursor feedback
@@ -89,7 +82,7 @@ export class InstructionsState extends GameState {
       } else if (this.page > 1 && this.btnPrevious.contains(click.x, click.y)) {
         this.page--;
       } else if (this.btnSortir.contains(click.x, click.y)) {
-        this.onBack();
+        this.game.enterState(this.game.getLastState());
         return;
       }
     }

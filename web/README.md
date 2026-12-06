@@ -28,26 +28,182 @@ npm run preview  # serve the production build
 
 ```
 web/
-├── index.html            # Page shell (770×860 canvas, matches CheerpJ port)
+├── index.html                 # Page shell
 ├── src/
-│   ├── main.ts           # Entry point: canvas setup + boot
+│   ├── main.ts                # Entry point: asset preload + state registration
 │   ├── core/
-│   │   ├── Game.ts       # Fixed-timestep game loop (60 ticks/s, Slick-style)
-│   │   └── InputManager.ts  # Keyboard input (Slick Input analogue)
-│   └── states/
-│       ├── GameState.ts    # State base class + state mapping table
-│       ├── MenuState.ts    # State 0 — main menu
-│       └── GameplayState.ts# State 4 — main gameplay (WIP)
-└── public/               # Static assets (game art to be ported from /assets)
+│   │   ├── Game.ts            # State registry + fixed-timestep loop (Slick StateBasedGame analogue)
+│   │   ├── InputManager.ts    # Keyboard/mouse input (Slick Input analogue)
+│   │   ├── Assets.ts          # Image cache (fire-and-forget loading, sync tryGetImage)
+│   │   └── Leaderboard.ts     # localStorage leaderboard (Java Leaderboard.txt analogue)
+│   ├── objects/               # Java objets package
+│   │   ├── Vector2.ts         # Java float semantics (Math.fround accessors)
+│   │   ├── JavaNumbers.ts     # f32/i32/javaNum/format2 helpers
+│   │   ├── shapeIntersects.ts # Slick Shape.intersects (segment-segment test)
+│   │   ├── Polygon.ts         # Slick Polygon analogue
+│   │   ├── Rectangle.ts       # Slick Rectangle analogue (dual intersects path)
+│   │   ├── Fusee.ts           # Ship builder (singleton, Java float accumulation)
+│   │   ├── Vaisseau.ts        # Player ship
+│   │   ├── Laser.ts           # Projectile
+│   │   ├── Asteroides.ts      # Asteroid
+│   │   ├── FuelTankPowerUp.ts # Fuel pickup
+│   │   ├── Background.ts      # Scrolling starfield
+│   │   ├── Equations.ts       # calculeTailleImage etc.
+│   │   ├── Bouton.ts          # Image button with hitbox
+│   │   └── Affichable.ts      # Renderable/updateable interface
+│   ├── creatures/             # Java creatures package
+│   │   ├── Monstre.ts         # Base enemy (dual update overload)
+│   │   ├── MechantZigZag.ts   # Zigzag enemy
+│   │   ├── Boss.ts            # Base boss
+│   │   ├── BossTerre.ts       # Earth boss (3 lasers)
+│   │   ├── BossMars.ts        # Mars boss (1 laser)
+│   │   └── BossLune.ts        # Moon boss (no lasers)
+│   ├── pieces/                # Java pieces package
+│   │   ├── Piece.ts           # Base piece (hitbox, drag & drop)
+│   │   ├── Cockpit.ts         # Cockpit piece
+│   │   ├── Moteur.ts          # Engine piece
+│   │   ├── Nez.ts             # Nose piece (laser mount)
+│   │   ├── Ailerons.ts        # Wing piece
+│   │   ├── FuelTank.ts        # Fuel tank piece
+│   │   ├── Structure.ts       # Structure piece
+│   │   └── Direction.ts       # Direction type + helpers
+│   ├── niveaux/               # Java niveaux package
+│   │   ├── Niveau.ts          # Base level (spawn logic, boss scripts)
+│   │   ├── Terre.ts           # Earth level
+│   │   ├── Mars.ts            # Mars level
+│   │   └── Arcade.ts          # Arcade level
+│   └── states/                # Java states package (0–9)
+│       ├── GameState.ts        # State base class
+│       ├── StateHost.ts        # enterState/getState/getLastState interface
+│       ├── MenuState.ts        # State 0 — main menu
+│       ├── CutsceneStartState.ts # State 1 — intro cutscene
+│       ├── HangarState.ts      # State 2 — ship builder
+│       ├── DecollageState.ts   # State 3 — launch sequence
+│       ├── FenetreJeuState.ts  # State 4 — main gameplay
+│       ├── CutsceneMidState.ts # State 5 — mid-game cutscene
+│       ├── CutsceneEndState.ts # State 6 — end-game cutscene
+│       ├── FinPartieState.ts   # State 7 — game over
+│       ├── OptionsState.ts     # State 8 — options menu
+│       └── InstructionsState.ts# State 9 — instructions
+└── public/
+    ├── assets/                # Game images (copied from Java /assets)
+    └── config/                # Leaderboard.txt + piece config files
 ```
 
 ## Porting Notes
 
-- The original game logic lives in `/src` (Java, package layout: `main`,
-  `states`, `objets`, `creatures`, `pieces`, `niveaux`). As the port grows,
-  mirror those packages under `src/` (e.g. `src/objects/`, `src/creatures/`,
-  `src/pieces/`, `src/levels/`).
-- Game states in the Java version (0–9) are mapped 1:1 in
-  `src/states/GameState.ts`.
-- Assets (PNG/JPEG/GIF in `/assets`) can be served from `web/public/` once
-  the rendering layer needs them.
+### Java float semantics
+Java `float` fields use 32-bit IEEE 754 precision. The port mirrors this with
+`Math.fround()` in the `Vector2` accessors and `f32()` helper. Every accumulation
+of `pousseeMax`, `ispTotal`, `debitMassiqueMax`, `fuelMax`, `masseMax` in
+`Fusee.ts` is rounded through `f32()` to match Java's float arithmetic exactly.
+
+### Java int division
+Java `int / int` truncates toward zero. The port uses `Math.trunc()` or the
+`i32()` helper wherever Java does integer division (e.g. `temps / 10` for
+altitude, `getAccel() / 5` for thrust percentage).
+
+### Java float toString
+Java appends `.0` to integral float values (`2.0`, `100000.0`). The `javaNum()`
+helper in `JavaNumbers.ts` replicates this for HUD display.
+
+### DecimalFormat
+Java's `DecimalFormat("####0.00")` rounds HALF_EVEN; JavaScript's `toFixed(2)`
+rounds half away from zero. These differ only on exact `.xx5` ties, which float
+velocities never produce exactly. Noted here for completeness.
+
+### Shape intersection
+Slick's `Shape.intersects()` uses a true segment-segment line intersection test
+(`lineline2d`), not a bounding-box overlap. `Rectangle.intersects()` has two
+code paths: a fast bbox test vs another Rectangle, and the generic segment test
+vs other shapes (e.g. Polygon). Both are reproduced in `shapeIntersects.ts` and
+`Rectangle.ts`.
+
+### Polygon hitbox quirk
+`Vaisseau.hitboxPoly` is the **shared** `Fusee` polygon mutated via `setX`/`setY`
+(not a copy). `Monstre` hitboxes are rebuilt each update from image dimensions.
+This matches the Java original exactly.
+
+### XOR precedence in effacerChoses
+Java's `l.isDetruit() ^ l.getVectPos().y < -10 || ...` relies on Java's operator
+precedence (`<` binds tighter than `^`, which binds tighter than `||`). The port
+writes this with explicit parentheses: `(isDetruit !== (y < -10)) || ...`.
+Note: JS booleans use `!==` for XOR (TS forbids `^` on booleans).
+
+### LinkedHashSet → JS Set
+Java's `listeAAfficher` is a `LinkedHashSet` (insertion-ordered, dedupes).
+The port uses a JS `Set` to preserve both properties.
+
+### State machine semantics
+Slick's `StateBasedGame.init()` calls each state's `init()` exactly once at
+startup; `enterState()` never re-inits. The port mirrors this: `Game.ts`
+creates and inits all 10 states at boot, then swaps the current state on
+`enterState()`. The first state registered (Menu, id 0) becomes current
+without an `enterState` call (Slick's `addState` quirk).
+
+Game1.java's history quirk: leaving state 9 (Instructions) pops **two** history
+entries, then pushes the new id. `getLastState()` returns `history[size-2]`.
+All mirrored in `Game.ts`.
+
+### Timestep
+The Java game runs at a locked 60 Hz with `int` delta (typically 16 ms).
+The port uses `t = 1000/60 ≈ 16.667` as a JS number. This is noted because
+Java's `int` delta truncates to 16, while the port's float delta is 16.667.
+The difference is sub-millisecond per tick and unobservable in gameplay.
+
+### Font approximation
+Slick's default `drawString` font is Courier New Bold 16px (from
+`defaultfont.fnt`). The port approximates with `'16px "Courier New", monospace'`.
+Glyph metrics may differ slightly; text positions match the Java original.
+
+### Background stretch quirk
+`Background.render()` makes 4 `drawImage` calls with source-rect cropping
+(Slick's 8-arg `Image.draw`). The port reproduces this literally with
+canvas `drawImage(img, srcX, srcY, srcW, srcH, destX, destY, destW, destH)`.
+If the source image is not exactly 550×800, the stretching behavior matches
+Slick's (it stretches to fill the destination rect).
+
+### Leaderboard persistence
+Java reads/writes `config/Leaderboard.txt`. The port uses a `localStorage` key
+(`omega-orbital-leaderboard`). On first run, the shipped
+`web/public/config/Leaderboard.txt` seeds the key (mirroring the Java game
+directory that ships with a populated leaderboard). The Java parser quirk
+(skip first line, seed bests from second, per-column max over the rest) is
+reproduced in `Leaderboard.ts`.
+
+### setCoordo tie-breaks
+`Fusee.setCoordo()` traces the ship boundary using a JS `Map` (insertion order),
+which produces the same vertex set as Java's `HashMap` for connected grid-aligned
+ships. Degenerate tie-breaks (same corner visited in different orders) may
+produce slightly different polygon vertex ordering, but the traced boundary is
+identical for all reachable ship configurations.
+
+### Infinite Mars loop
+Java's `Niveau` constructor sets `IDniveau = 1`, so Mars levels reset it.
+Beating the Mars boss loops back to Mars (infinite Mars loop). This is Java
+behavior, preserved in the port.
+
+### Arcade level uses TERRE images
+Java's Menu builds the Arcade level with the TERRE image paths (background,
+monstres, astéroides, boss). This quirk is preserved in `MenuState.ts`.
+
+### nouvelleScene fuel tank quirk
+Java's `FenetreJeu.nouvelleScene()` clears `listeAAfficher`, `listeLasers`,
+`listeMonstre`, and `listeAsteroides` but **not** `listeFuelTank`. Leftover
+fuel pickups from the previous level survive into the next one. Preserved.
+
+### Options.isTerre XOR quirk
+`FenetreJeu` and `Decollage` set `Options.isTerre(false)` only when
+`(niveauActuel instanceof Arcade) !== (niveauActuel instanceof Mars)` — i.e.,
+for **both** Arcade and Mars levels (XOR is true when exactly one is true).
+The Hangar sets it to `true`. This gates the "Retour au hangar" button in
+the Options menu. Preserved.
+
+### Mouse button tracking
+Java's `mouseReleased` fires on **any** mouse button. The port's
+`InputManager.takeMouseUp()` tracks left-button releases only (button 0).
+Right-click (button 2) is tracked separately via `takeRightClicks()` for
+context menu suppression. The Decollage crash-recovery path uses
+`takeMouseUp()` (left only), which is a minor deviation from Java's
+any-button behavior, but unreachable in practice (the crash popup says
+"Appuyez sur n'importe quelle touche" — keyboard, not mouse).

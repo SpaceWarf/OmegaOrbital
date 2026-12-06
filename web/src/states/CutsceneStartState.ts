@@ -15,14 +15,6 @@ export class CutsceneStartState extends GameState {
   private loaded = false;
   private loadError: string | null = null;
 
-  /** Called when advancing (ENTER or the next arrow) — Java: enterState(2). */
-  private readonly onAdvance: () => void;
-
-  constructor(onAdvance: () => void) {
-    super();
-    this.onAdvance = onAdvance;
-  }
-
   override init(game: import('../core/Game').Game): void {
     super.init(game);
 
@@ -50,9 +42,11 @@ export class CutsceneStartState extends GameState {
     if (!this.loaded) return;
 
     // Java: keyReleased KEY_ENTER -> enterState(2)
-    if (this.game.keys.isKeyDown('Enter')) {
-      this.onAdvance();
-      return;
+    for (const code of this.game.keys.takeKeyReleases()) {
+      if (code === 'Enter') {
+        this.game.enterState(2);
+        return;
+      }
     }
 
     // Hover cursor feedback
@@ -62,7 +56,7 @@ export class CutsceneStartState extends GameState {
     // Port of CutsceneStart.java mousePressed
     for (const click of this.game.keys.takeClicks()) {
       if (this.btnNext.contains(click.x, click.y)) {
-        this.onAdvance();
+        this.game.enterState(2);
         return;
       }
     }
