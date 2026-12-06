@@ -133,6 +133,20 @@ form) makes the in-game ship 2.5× too large and its pieces overlap; the
 hangar, by contrast, draws pieces at natural size in both versions
 (`Piece.render` uses the 2-arg form).
 
+### Slick 8-arg draw takes CORNER coordinates, not sizes
+`Background.render` uses Slick's
+`Image.draw(x, y, x2, y2, srcx, srcy, srcx2, srcy2)` — the 3rd/4th and
+7th/8th args are **corner coordinates** (bottom-right of dest / of source),
+not widths/heights (see `Image.drawEmbedded`: `mywidth = x2 - x`). The
+canvas equivalent is
+`drawImage(img, srcx, srcy, srcx2-srcx, srcy2-srcy, x, y, x2-x, y2-y)`.
+Mapping the args as sizes instead makes source rects extend past the image
+bottom (e.g. `sy=H-c, sHeight=H` → `2H-c`); the browser then clips the
+source and scales the dest proportionally, producing black gaps and
+stretched star bands. The background image is exactly 550×800 (= W×H),
+so with the correct corner mapping every source rect is in bounds and the
+four draws tile the screen as four wrapped quadrants — no scaling anywhere.
+
 ### XOR precedence in effacerChoses
 Java's `l.isDetruit() ^ l.getVectPos().y < -10 || ...` relies on Java's operator
 precedence (`<` binds tighter than `^`, which binds tighter than `||`). The port
