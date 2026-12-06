@@ -2,8 +2,9 @@ import { Game } from './core/Game';
 import { InputManager } from './core/InputManager';
 import { MenuState } from './states/MenuState';
 
-const GAME_WIDTH = 770;
-const GAME_HEIGHT = 860;
+// Original game display mode: 750×800 (see src/main/Main.java)
+const GAME_WIDTH = 750;
+const GAME_HEIGHT = 800;
 
 const canvas = document.createElement('canvas');
 canvas.width = GAME_WIDTH;
@@ -16,8 +17,7 @@ if (!context) {
 }
 
 const input = new InputManager();
-window.addEventListener('keydown', input.onKeyDown);
-window.addEventListener('keyup', input.onKeyUp);
+input.attach(canvas);
 
 const game = new Game(context, input, GAME_WIDTH, GAME_HEIGHT);
 game.changeState(new MenuState());
