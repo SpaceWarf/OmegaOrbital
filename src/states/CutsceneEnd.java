@@ -9,6 +9,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import objets.Bouton;
 import objets.ImageFiles;
+import objets.WebPaths;
 import org.newdawn.slick.GameContainer;
 import org.newdawn.slick.Graphics;
 import org.newdawn.slick.Image;
@@ -131,7 +132,7 @@ public class CutsceneEnd extends BasicGameState {
         FileWriter fw = null;
         try {
             String score = nbAltitude + "-" + nbAst + "-" + nbKill;
-            fw = new FileWriter("config/Leaderboard.txt", true);
+            fw = new FileWriter(WebPaths.writePath("config/Leaderboard.txt"), true);
             BufferedWriter bw = new BufferedWriter(fw);
             bw.newLine();
             bw.write(score);
@@ -157,7 +158,7 @@ public class CutsceneEnd extends BasicGameState {
         int compteur = 0;
         try {
             //leaderboard
-            br = new BufferedReader(new FileReader("config/Leaderboard.txt"));
+            br = new BufferedReader(new FileReader(WebPaths.readPath("config/Leaderboard.txt")));
 
             br.readLine();
             String str = br.readLine();

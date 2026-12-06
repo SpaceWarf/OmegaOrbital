@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Oméga Orbital Port</title>
+    <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            background: #101014;
+            color: #e8e8f0;
+            font-family: system-ui, sans-serif;
+        }
+
+        #status {
+            padding: 10px 14px;
+            font-size: 14px;
+            min-height: 20px;
+        }
+
+        #game {
+            display: flex;
+            justify-content: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="status">Loading CheerpJ runtime…</div>
+    <div id="game"></div>
+
+    <script type="module">
+        const status = document.getElementById('status');
+
+        try {
+            await cheerpjInit();
+            // The game asks for a 750x800 display mode; give the CheerpJ
+            // display a little extra room for emulated window decorations.
+            cheerpjCreateDisplay(770, 860);
+            status.textContent = 'Starting Oméga Orbital Port…';
+            await cheerpjRunJar('/app/omega.jar');
+            status.textContent = 'Game exited.';
+        } catch (err) {
+            status.textContent = 'Failed to start: ' + err;
+            console.error(err);
+        }
+    </script>
+</body>
+
+</html>

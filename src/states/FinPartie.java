@@ -12,6 +12,7 @@ import niveaux.Arcade;
 import niveaux.Mars;
 import objets.Bouton;
 import objets.ImageFiles;
+import objets.WebPaths;
 import org.newdawn.slick.GameContainer;
 import org.newdawn.slick.Graphics;
 import org.newdawn.slick.Image;
@@ -147,7 +148,7 @@ public class FinPartie extends BasicGameState {
         int compteur = 0;
         try {
             //leaderboard
-            br = new BufferedReader(new FileReader("config/Leaderboard.txt"));
+            br = new BufferedReader(new FileReader(WebPaths.readPath("config/Leaderboard.txt")));
 
             br.readLine();
             String str = br.readLine();
@@ -187,7 +188,7 @@ public class FinPartie extends BasicGameState {
         FileWriter fw = null;
         try {
             String score = nbAltitude + "-" + nbAst + "-" + nbKill;
-            fw = new FileWriter("config/Leaderboard.txt", true);
+            fw = new FileWriter(WebPaths.writePath("config/Leaderboard.txt"), true);
             try (BufferedWriter bw = new BufferedWriter(fw)) {
                 bw.newLine();
                 bw.write(score);
