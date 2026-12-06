@@ -175,15 +175,23 @@ export class Fusee {
     return this.laserMap;
   }
 
-  /** Java render(x, y): draws each piece scaled by 0.4 at (x + px*scale, y + py*scale). */
+  /**
+   * Java render(x, y): draws each piece at (x + px*scale, y + py*scale),
+   * SCALED by 0.4 — Slick's 3-arg Image.draw(x, y, scale) multiplies the
+   * image's natural size by `scale`. The canvas equivalent is the 9-arg
+   * drawImage with dest size = natural * scale.
+   */
   render(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+    const s = this.getScale();
     for (const pie of this.listePieces) {
       const img = pie.getImg();
       if (img) {
         ctx.drawImage(
           img,
-          f32(f32(pie.getX() * this.getScale()) + x),
-          f32(f32(pie.getY() * this.getScale()) + y)
+          f32(f32(pie.getX() * s) + x),
+          f32(f32(pie.getY() * s) + y),
+          img.naturalWidth * s,
+          img.naturalHeight * s
         );
       }
     }

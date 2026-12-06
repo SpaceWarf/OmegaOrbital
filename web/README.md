@@ -124,6 +124,15 @@ vs other shapes (e.g. Polygon). Both are reproduced in `shapeIntersects.ts` and
 (not a copy). `Monstre` hitboxes are rebuilt each update from image dimensions.
 This matches the Java original exactly.
 
+### Ship piece render scale (0.4)
+Java's `Fusee.render` draws each piece with Slick's 3-arg
+`Image.draw(x, y, scale)` where `scale = 0.4` — Slick multiplies the image's
+natural size by it. The canvas equivalent is the 9-arg `drawImage` with
+dest size = natural × 0.4. Drawing pieces at natural size (the canvas 3-arg
+form) makes the in-game ship 2.5× too large and its pieces overlap; the
+hangar, by contrast, draws pieces at natural size in both versions
+(`Piece.render` uses the 2-arg form).
+
 ### XOR precedence in effacerChoses
 Java's `l.isDetruit() ^ l.getVectPos().y < -10 || ...` relies on Java's operator
 precedence (`<` binds tighter than `^`, which binds tighter than `||`). The port
