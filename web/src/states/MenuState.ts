@@ -1,5 +1,6 @@
 import { GameState } from './GameState';
 import { PlaceholderState } from './PlaceholderState';
+import { CutsceneStartState } from './CutsceneStartState';
 import { InstructionsState } from './InstructionsState';
 import { GameplayState } from './GameplayState';
 import { loadImage } from '../core/Assets';
@@ -80,10 +81,14 @@ export class MenuState extends GameState {
     // Port of Menu.java mousePressed(int, int, int)
     for (const click of this.game.keys.takeClicks()) {
       if (this.btnAventure.contains(click.x, click.y)) {
-        // Java: Hangar (state 2) then cutscene start (state 1) — not yet ported
+        // Java: enterState(1) — the cutscene start, which leads to the Hangar (2)
         this.game.changeState(
-          new PlaceholderState('Hangar — Atelier de fusée', () =>
-            this.game.changeState(new MenuState())
+          new CutsceneStartState(() =>
+            this.game.changeState(
+              new PlaceholderState('Hangar — Atelier de fusée', () =>
+                this.game.changeState(new MenuState())
+              )
+            )
           )
         );
         return;
