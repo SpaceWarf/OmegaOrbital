@@ -44,3 +44,8 @@ export function getImage(path: string): HTMLImageElement {
   }
   return img;
 }
+
+/** Synchronous cache lookup — returns undefined if not (yet) loaded. */
+export function tryGetImage(path: string): HTMLImageElement | undefined {
+  return cache.get(path);
+}

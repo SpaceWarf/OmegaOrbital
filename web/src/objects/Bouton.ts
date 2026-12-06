@@ -1,9 +1,11 @@
+import { Affichable } from './Affichable';
+
 /**
  * Bouton — port of objets/Bouton.java.
  * An image-based button with a rectangular hitbox, positioned by its hitbox
  * (same as the Java version: render draws the image at the hitbox origin).
  */
-export class Bouton {
+export class Bouton implements Affichable {
   private img: HTMLImageElement | null = null;
   private hitbox = { x: 0, y: 0, w: 0, h: 0 };
 
@@ -28,5 +30,9 @@ export class Bouton {
     if (this.img) {
       ctx.drawImage(this.img, this.hitbox.x, this.hitbox.y);
     }
+  }
+
+  update(_t: number): void {
+    // Java Bouton.update is empty
   }
 }

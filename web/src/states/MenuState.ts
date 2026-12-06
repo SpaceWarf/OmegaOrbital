@@ -1,6 +1,6 @@
 import { GameState } from './GameState';
-import { PlaceholderState } from './PlaceholderState';
 import { CutsceneStartState } from './CutsceneStartState';
+import { HangarState } from './HangarState';
 import { InstructionsState } from './InstructionsState';
 import { GameplayState } from './GameplayState';
 import { loadImage } from '../core/Assets';
@@ -85,9 +85,7 @@ export class MenuState extends GameState {
         this.game.changeState(
           new CutsceneStartState(() =>
             this.game.changeState(
-              new PlaceholderState('Hangar — Atelier de fusée', () =>
-                this.game.changeState(new MenuState())
-              )
+              new HangarState(() => this.game.changeState(new MenuState()))
             )
           )
         );

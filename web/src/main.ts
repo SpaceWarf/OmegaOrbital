@@ -22,3 +22,6 @@ input.attach(canvas);
 const game = new Game(context, input, GAME_WIDTH, GAME_HEIGHT);
 game.changeState(new MenuState());
 game.start();
+
+// Debug handle (used by automated in-browser tests)
+(window as unknown as { __game?: Game }).__game = game;
