@@ -46,3 +46,63 @@ run {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
+
+// --- CheerpJ browser build -------------------------------------------------
+// The browser build swaps Slick2D's LWJGL/OpenGL backend for an AWT/Swing shim
+// (cheerpj/shim-src). Game sources compile against the shim and are packaged
+// together with it into cheerpj/web/omega.jar, served by cheerpj/serve.js
+// alongside the static assets and config seeds. The desktop build above is
+// untouched: it still compiles src/ against lib/slick.jar.
+
+tasks.register('cheerpjShimClasses', JavaCompile) {
+    description = 'Compiles the AWT/Swing shim that replaces Slick2D in the browser'
+    source = fileTree(dir: 'cheerpj/shim-src')
+    classpath = files()
+    destinationDirectory = file("$buildDir/cheerpj/shim-classes")
+}
+
+tasks.register('cheerpjGameClasses', JavaCompile) {
+    description = 'Compiles the game sources against the browser shim'
+    dependsOn 'cheerpjShimClasses'
+    source = fileTree(dir: 'src')
+    classpath = files(file("$buildDir/cheerpj/shim-classes"))
+    destinationDirectory = file("$buildDir/cheerpj/game-classes")
+}
+
+tasks.register('cheerpjJar', Jar) {
+    description = 'Packages the browser jar (game classes + shim classes, Main-Class main.Main)'
+    dependsOn 'cheerpjGameClasses'
+    archiveFileName = 'omega.jar'
+    destinationDirectory = file("$projectDir/cheerpj/web")
+    from file("$buildDir/cheerpj/game-classes"), file("$buildDir/cheerpj/shim-classes")
+    manifest {
+        attributes('Main-Class': 'main.Main')
+    }
+}
+
+tasks.register('cheerpjToolClasses', JavaCompile) {
+    description = 'Compiles the CheerpJ asset converter tool (JPEG/GIF -> PNG)'
+    source = fileTree(dir: 'cheerpj/tools')
+    classpath = files()
+    destinationDirectory = file("$buildDir/cheerpj/tool-classes")
+}
+
+tasks.register('cheerpjConvertAssets', JavaExec) {
+    description = 'Converts JPEG/GIF assets to PNG siblings under cheerpj/web/assets (CheerpJ\'s JRE hangs decoding JPEG)'
+    dependsOn 'cheerpjToolClasses'
+    classpath = files(file("$buildDir/cheerpj/tool-classes"))
+    mainClass = 'AssetConverter'
+    args = ["${projectDir}/assets", "${projectDir}/cheerpj/web/assets"]
+}
+
+tasks.register('cheerpjWeb', Copy) {
+    description = 'Assembles the served web root (cheerpj/web): omega.jar + assets + config seeds'
+    dependsOn 'cheerpjJar', 'cheerpjConvertAssets'
+    from('assets') {
+        into 'assets'
+    }
+    from('config') {
+        into 'config'
+    }
+    into "$projectDir/cheerpj/web"
+}

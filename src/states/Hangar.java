@@ -16,6 +16,7 @@ import objets.Bouton;
 import objets.Equations;
 import objets.Fusee;
 import objets.ImageFiles;
+import objets.WebPaths;
 import org.newdawn.slick.GameContainer;
 import org.newdawn.slick.Graphics;
 import org.newdawn.slick.Image;
@@ -559,7 +560,7 @@ public class Hangar extends BasicGameState {
         try {
             int compteur = 0;
             //moteurs
-            br = new BufferedReader(new FileReader("config/Moteur.txt"));
+            br = new BufferedReader(new FileReader(WebPaths.readPath("config/Moteur.txt")));
             br.readLine();
             String str = br.readLine();
             String[] tabLignes;
@@ -577,7 +578,7 @@ public class Hangar extends BasicGameState {
             }
             br.close();
             //ailerons
-            br = new BufferedReader(new FileReader("config/Ailerons.txt"));
+            br = new BufferedReader(new FileReader(WebPaths.readPath("config/Ailerons.txt")));
             br.readLine();
             str = br.readLine();
             while (str != null) {
@@ -592,7 +593,7 @@ public class Hangar extends BasicGameState {
             }
             br.close();
             //nez
-            br = new BufferedReader(new FileReader("config/Nez.txt"));
+            br = new BufferedReader(new FileReader(WebPaths.readPath("config/Nez.txt")));
             br.readLine();
             str = br.readLine();
             while (str != null) {
@@ -606,7 +607,7 @@ public class Hangar extends BasicGameState {
             }
             br.close();
             //tank
-            br = new BufferedReader(new FileReader("config/FuelTank.txt"));
+            br = new BufferedReader(new FileReader(WebPaths.readPath("config/FuelTank.txt")));
             br.readLine();
             str = br.readLine();
             while (str != null) {
@@ -620,7 +621,7 @@ public class Hangar extends BasicGameState {
             }
             br.close();
             //Structures
-            br = new BufferedReader(new FileReader("config/Structure.txt"));
+            br = new BufferedReader(new FileReader(WebPaths.readPath("config/Structure.txt")));
             br.readLine();
             str = br.readLine();
             while (str != null) {
