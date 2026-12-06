@@ -1,5 +1,6 @@
 import { GameState } from './GameState';
 import { PlaceholderState } from './PlaceholderState';
+import { InstructionsState } from './InstructionsState';
 import { GameplayState } from './GameplayState';
 import { loadImage } from '../core/Assets';
 import { Bouton } from '../objects/Bouton';
@@ -95,11 +96,9 @@ export class MenuState extends GameState {
       }
 
       if (this.btnInstructions.contains(click.x, click.y)) {
-        // Java: Instructions (state 9) — not yet ported
+        // Java: game.enterState(9)
         this.game.changeState(
-          new PlaceholderState('Instructions', () =>
-            this.game.changeState(new MenuState())
-          )
+          new InstructionsState(() => this.game.changeState(new MenuState()))
         );
         return;
       }
