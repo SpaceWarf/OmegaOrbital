@@ -147,6 +147,18 @@ stretched star bands. The background image is exactly 550×800 (= W×H),
 so with the correct corner mapping every source rect is in bounds and the
 four draws tile the screen as four wrapped quadrants — no scaling anywhere.
 
+### Shape.setX/setY track Slick's Shape.x/y fields, not points[0]
+Slick's `Shape.setX(x)` translates every X coord by `dx = x - this.x`,
+where `this.x` is the shape's own field — initialized by `Polygon`'s
+constructor to the polygon's **minX** (same for `setY`/minY). The port's
+`Polygon.ts` mirrors this with `shapeX`/`shapeY` fields. Deriving the delta
+from `points[0]` instead misplaces the shape whenever the first point isn't
+the leftmost/topmost, and an off-by-one in the index loop (`points[i+1]`
+with odd `i` hits even indices = X coords, plus an out-of-bounds write)
+corrupts the array every frame. Symptom with a corrupted ship hitbox: the
+polygon sits at the top of the screen and every player laser exiting the
+top edge intersects it, draining health while shooting.
+
 ### XOR precedence in effacerChoses
 Java's `l.isDetruit() ^ l.getVectPos().y < -10 || ...` relies on Java's operator
 precedence (`<` binds tighter than `^`, which binds tighter than `||`). The port
