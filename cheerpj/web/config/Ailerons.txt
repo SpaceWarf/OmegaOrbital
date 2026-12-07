@@ -1,0 +1,3 @@
+nom -- piece -- masse -- aerodynamisme
+Ailerons légers-assets/Pieces/ailesDurid.png-25-30
+Ailerons lourdes-assets/Pieces/ailesWow.png-100-40

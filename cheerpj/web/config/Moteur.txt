@@ -1,0 +1,3 @@
+﻿nom -- piece -- masse -- Isp air -- Isp vide -- Pouss�e max
+Moteur léger-assets/Pieces/moteurPink.png-1500-12550-14525-126000
+Moteur lourd-assets/Pieces/moteurNoel.png-2000-12550-14125-160000

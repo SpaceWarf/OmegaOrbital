@@ -18,8 +18,10 @@ Thumbs.db
 # JARs (build output)
 dist/
 
-# Runtime config (leaderboard, part data) — not committed
-config/
+# Runtime config (leaderboard scores, Java part data) — root only, not committed.
+# NOTE: leading slash is required; an unanchored "config/" would also ignore
+# web/public/config/, which holds the parts catalog the web build needs.
+/config/
 
 # Slick2D library junk — only use the JARs, not source/docs/tests
 lib/slick2d/src/

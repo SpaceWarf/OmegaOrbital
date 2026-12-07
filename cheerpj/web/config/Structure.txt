@@ -1,0 +1,3 @@
+nom -- piece -- masse
+Structure legere-assets/Pieces/structure1.png-40
+Structure lourde-assets/Pieces/structure2.png-60

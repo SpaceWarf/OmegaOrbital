@@ -1,0 +1,4 @@
+nom--piece -- masse -- aerodynamisme
+Nez simple-assets/Pieces/Nez/nezBleuU.png-30-1
+Nez double-assets/Pieces/Nez/nezRougeU.png-60-2
+Nez triple-assets/Pieces/Nez/nezVertU.png-90-3
