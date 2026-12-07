@@ -19,9 +19,16 @@ import type { StateHost } from '../states/StateHost';
  *    this port swaps synchronously (accepted as equivalent — no observable
  *    difference on reachable paths, see README).
  *
- * The update loop runs at a fixed 60 ticks/second and passes t = 1000/60
- * (16.667 ms) to each state's update(), matching the Java game's int delta
- * (Java's Slick timer yields 16 at a locked 60 Hz; see README).
+ * The update loop runs at a fixed 144 ticks/second and passes t = 1000/144
+ * (6.944 ms) to each state's update(). The Java original targets 144 FPS
+ * (Main.java: setTargetFrameRate(144); Slick's GameContainer syncs the loop
+ * to that rate), and the game's physics is FRAME-BASED — Vaisseau.update
+ * ignores its `t` parameter entirely (vectSpeed.add(vectAccelere) per tick,
+ * tempsEntreTirs++, tempsEntreBouclier++), as do Background (time % 3),
+ * FenetreJeu (temps++ → altitude) and Monstre (fire timer). At 60 ticks/s
+ * every frame-based system therefore ran at 60/144 = 0.417× the original
+ * speed (slow ship movement, half the fire rate); 144 ticks/s restores it.
+ * See README.
  */
 export class Game implements StateHost {
   private readonly context: CanvasRenderingContext2D;
@@ -39,8 +46,14 @@ export class Game implements StateHost {
 
   private running = false;
 
-  /** The Java game's per-tick delta (int milliseconds at 60 Hz). */
-  static readonly TICK_MS = 1000 / 60;
+  /**
+   * The Java game's logic tick: Main.java sets setTargetFrameRate(144), and
+   * Slick's GameContainer syncs its loop to that rate (Display.sync(targetFPS)
+   * after each updateAndRender). The game's physics is frame-based (see the
+   * class comment), so the port must tick at 144/s to match movement, fire
+   * rate, shield regen, background scroll and altitude gain.
+   */
+  static readonly TICK_MS = 1000 / 144;
 
   constructor(
     context: CanvasRenderingContext2D,

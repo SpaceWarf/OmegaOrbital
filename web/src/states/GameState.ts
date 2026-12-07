@@ -28,8 +28,9 @@ export abstract class GameState {
   }
 
   /**
-   * Fixed-timestep logic tick (60 Hz), like Slick's Game.update(GameContainer, int).
-   * `t` is the elapsed time in milliseconds since the last tick (1000/60 ≈ 16.667).
+   * Fixed-timestep logic tick (144 Hz — Main.java's setTargetFrameRate(144)),
+   * like Slick's Game.update(GameContainer, int).
+   * `t` is the elapsed time in milliseconds since the last tick (1000/144 ≈ 6.944).
    */
   abstract update(t: number): void;
 

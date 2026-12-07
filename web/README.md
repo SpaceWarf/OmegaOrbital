@@ -181,10 +181,27 @@ entries, then pushes the new id. `getLastState()` returns `history[size-2]`.
 All mirrored in `Game.ts`.
 
 ### Timestep
-The Java game runs at a locked 60 Hz with `int` delta (typically 16 ms).
-The port uses `t = 1000/60 ≈ 16.667` as a JS number. This is noted because
-Java's `int` delta truncates to 16, while the port's float delta is 16.667.
-The difference is sub-millisecond per tick and unobservable in gameplay.
+The Java game targets **144 FPS** (`Main.java`:
+`appgc.setTargetFrameRate(144)`; Slick's `GameContainer.updateAndRender`
+ends with `Display.sync(targetFPS)`, so the logic loop runs ~144 times per
+second regardless of monitor refresh). The port reproduces this with a fixed
+accumulator at `TICK_MS = 1000/144 ≈ 6.944`, passing `t = 1000/144` per tick.
+
+This matters because **the game's physics is frame-based, not time-based**:
+`Vaisseau.update(int t)` ignores `t` entirely (accelerates by a fixed 0.0005
+per tick; `tempsEntreTirs++` gates firing at FIRE_RATE=30 ticks;
+`tempsEntreBouclier++` gates shield regen), and likewise `Background`
+(`time % 3`), `FenetreJeu` (`temps++` → altitude) and `Monstre` (fire timer)
+count ticks. Only `Laser`/`Asteroides`/`FuelTankPowerUp`/`Monstre` positions
+scale by `t/1000.0f` (time-based, framerate-independent). Running the port at
+60 ticks/s therefore made ship movement, fire rate, shield regen, background
+scroll and altitude gain run at 60/144 = 0.417× the original speed — "much
+slower" than the Java game. At 144 ticks/s all frame-based systems match the
+original; time-based objects keep their per-second speed either way.
+
+Java's `int` delta truncates the real elapsed ms (≈6 at 144 FPS) while the
+port uses the exact float 6.944; the sub-millisecond difference per tick is
+unobservable in gameplay.
 
 ### Font approximation
 Slick's default `drawString` font is Courier New Bold 16px (from
